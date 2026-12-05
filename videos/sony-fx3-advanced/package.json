@@ -1,0 +1,11 @@
+{
+  "name": "sony-fx3-advanced",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx --yes hyperframes@0.8.143 preview --browser-gpu",
+    "check": "npx --yes hyperframes@0.8.143 check --no-browser-gpu",
+    "render": "npx --yes hyperframes@0.8.143 render --no-browser-gpu --quality delivery",
+    "publish": "npx --yes hyperframes@0.8.143 publish"
+  }
+}

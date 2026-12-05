@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="zh-CN" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Noto Sans SC"; font-weight: 400; font-style: normal; font-display: block; src: url("assets/fonts/noto-sans-sc-400.woff2") format("woff2"); }
+      @font-face { font-family: "Noto Sans SC"; font-weight: 700; font-style: normal; font-display: block; src: url("assets/fonts/noto-sans-sc-700.woff2") format("woff2"); }
+      @font-face { font-family: "Noto Serif SC"; font-weight: 700; font-style: normal; font-display: block; src: url("assets/fonts/noto-serif-sc-700.woff2") format("woff2"); }
+      @font-face { font-family: "Noto Serif SC"; font-weight: 900; font-style: normal; font-display: block; src: url("assets/fonts/noto-serif-sc-900.woff2") format("woff2"); }
+      @font-face { font-family: "JetBrains Mono"; font-weight: 400; font-style: normal; font-display: block; src: url("assets/fonts/jetbrains-mono-400.woff2") format("woff2"); }
+      @font-face { font-family: "JetBrains Mono"; font-weight: 700; font-style: normal; font-display: block; src: url("assets/fonts/jetbrains-mono-700.woff2") format("woff2"); }
+
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #060708; }
+      :root {
+        --bg: #060708; --ink: #f3f0ea; --muted: rgba(236, 231, 222, 0.72); --dim: rgba(222, 216, 205, 0.62);
+        --amber: #ff8a2a; --amber2: #ffb566; --cyan: #7cd3ff; --violet: #b49cff; --mint: #3dcfb0;
+        --line: rgba(255, 168, 92, 0.24); --wline: rgba(243, 240, 234, 0.16);
+      }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: "Noto Sans SC", sans-serif; }
+      .mono { font-family: "JetBrains Mono", "Noto Sans SC", monospace; }
+      .full { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+
+      .bg { position: absolute; inset: 0; }
+      .wash { position: absolute; inset: 0; background:
+        radial-gradient(1100px 700px at 74% 30%, rgba(255, 138, 42, 0.10), transparent 62%),
+        radial-gradient(900px 640px at 14% 86%, rgba(124, 211, 255, 0.07), transparent 64%),
+        radial-gradient(1500px 950px at 50% 50%, #101114, #060708 72%); }
+      .grid { position: absolute; inset: 0; background-image:
+        linear-gradient(rgba(243, 240, 234, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(243, 240, 234, 0.03) 1px, transparent 1px);
+        background-size: 120px 120px; background-position: 0 -60px; }
+      .vignette { position: absolute; inset: 0; background: radial-gradient(1300px 820px at 50% 46%, transparent 55%, rgba(0, 0, 0, 0.74) 100%); }
+      .grain { position: absolute; inset: 0; opacity: 0.07; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 0'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>"); }
+      .capband { position: absolute; left: 0; right: 0; bottom: 0; height: 240px; background: linear-gradient(to top, rgba(3, 3, 4, 0.84), transparent); }
+
+      .hud { position: absolute; inset: 0; pointer-events: none; }
+      .corner { position: absolute; width: 34px; height: 34px; border-color: rgba(243, 240, 234, 0.5); border-style: solid; border-width: 0; }
+      .corner.tl { left: 40px; top: 40px; border-left-width: 2px; border-top-width: 2px; }
+      .corner.tr { right: 40px; top: 40px; border-right-width: 2px; border-top-width: 2px; }
+      .corner.bl { left: 40px; bottom: 40px; border-left-width: 2px; border-bottom-width: 2px; }
+      .corner.br { right: 40px; bottom: 40px; border-right-width: 2px; border-bottom-width: 2px; }
+      .hud-tl { position: absolute; left: 88px; top: 52px; font-size: 14px; letter-spacing: 0.22em; color: rgba(236, 231, 222, 0.74); line-height: 1.9; }
+      .hud-tl b { color: var(--amber); font-weight: 700; font-size: 18px; letter-spacing: 0.1em; }
+      .hud-tr { position: absolute; right: 88px; top: 52px; text-align: right; font-size: 14px; letter-spacing: 0.22em; color: var(--dim); line-height: 1.9; }
+      .hud-tr b { font-size: 22px; color: var(--amber); font-weight: 700; letter-spacing: 0.08em; }
+      .hud-bl { position: absolute; left: 88px; bottom: 54px; font-size: 14px; letter-spacing: 0.22em; color: var(--dim); }
+      .hud-bl .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #ff3b30; margin-right: 10px; vertical-align: 1px; }
+      .hud-bl em { font-style: normal; color: #ff6a5f; margin-right: 14px; }
+      .hud-br { position: absolute; right: 88px; bottom: 60px; width: 220px; height: 2px; background: rgba(243, 240, 234, 0.14); }
+      .hud-br i { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: var(--amber); transform-origin: 0 50%; }
+
+      .scene { position: absolute; inset: 0; }
+      .inner { position: absolute; inset: 0; }
+      .kicker { font-size: 16px; letter-spacing: 0.32em; color: var(--amber); display: flex; align-items: center; gap: 18px; }
+      .kicker::before { content: ""; width: 44px; height: 1px; background: currentColor; opacity: 0.8; }
+      .h1 { font-family: "Noto Serif SC", serif; font-weight: 900; font-size: 88px; line-height: 1.24; letter-spacing: 0.02em; color: var(--ink); }
+      .h2 { font-family: "Noto Serif SC", serif; font-weight: 900; font-size: 56px; line-height: 1.3; letter-spacing: 0.02em; color: var(--ink); }
+      .h1 em, .h2 em { font-style: normal; color: var(--amber); }
+      .head { position: absolute; left: 150px; top: 128px; }
+      .head .h2 { margin-top: 16px; }
+      .chip { display: inline-block; padding: 7px 18px; border: 1px solid rgba(255, 168, 92, 0.5); color: var(--ink); font-size: 20px; letter-spacing: 0.12em; }
+      .chip.solid { background: var(--amber); border-color: var(--amber); color: #1a0d02; font-weight: 700; }
+      .note { font-size: 16px; letter-spacing: 0.12em; color: var(--dim); }
+
+      .caption { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 66px; pointer-events: none; }
+      .caption span { display: block; max-width: 1320px; text-align: center; color: #f7f4ee; font-size: 34px; line-height: 1.45; letter-spacing: 0.06em; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95), 0 0 3px rgba(0, 0, 0, 0.9); }
+
+      .s01-text { position: absolute; left: 150px; top: 200px; width: 920px; }
+      .s01-same { margin-top: 36px; font-size: 34px; letter-spacing: 0.08em; color: var(--muted); }
+      .s01-same b { color: var(--cyan); font-weight: 700; }
+      .s01-strike { position: relative; display: inline-block; margin-top: 28px; font-size: 48px; font-weight: 700; color: var(--ink); letter-spacing: 0.04em; }
+      .s01-strike i { position: absolute; left: -8px; right: -8px; top: 52%; height: 4px; background: var(--amber); transform-origin: 0 50%; }
+      .s01-iso { margin-top: 40px; font-size: 72px; font-weight: 900; font-family: "Noto Serif SC", serif; letter-spacing: 0.02em; }
+      .s01-iso em { font-style: normal; color: var(--amber); }
+      .s01-meta { margin-top: 36px; font-size: 15px; letter-spacing: 0.24em; color: var(--dim); }
+      .cam-pair { position: absolute; right: 140px; top: 260px; width: 620px; height: 480px; }
+      .cam-card { position: absolute; width: 280px; height: 340px; border: 1px solid var(--wline); background: linear-gradient(180deg, rgba(255,138,42,0.06), rgba(10,10,12,0.3)); padding: 28px 24px; }
+      .cam-card.a { left: 0; top: 40px; }
+      .cam-card.b { right: 0; top: 80px; border-color: rgba(255,168,92,0.7); box-shadow: 0 0 40px rgba(255,138,42,0.12); }
+      .cam-card .lab { font-size: 14px; letter-spacing: 0.28em; color: var(--dim); }
+      .cam-card .nm { margin-top: 18px; font-size: 42px; font-weight: 700; }
+      .cam-card .sp { margin-top: 28px; font-size: 18px; letter-spacing: 0.08em; color: var(--muted); line-height: 1.7; }
+      .cam-card .sp b { color: var(--amber); font-weight: 700; }
+      .cam-eq { position: absolute; left: 268px; top: 180px; width: 84px; text-align: center; font-size: 28px; font-weight: 700; color: var(--cyan); letter-spacing: 0.1em; }
+
+      .vs { position: absolute; left: 150px; top: 320px; display: flex; gap: 40px; }
+      .vs-box { width: 760px; height: 420px; padding: 36px 40px; border: 1px solid var(--wline); background: rgba(14,15,18,0.55); }
+      .vs-box.hl { border-color: rgba(255,168,92,0.75); background: linear-gradient(180deg, rgba(255,138,42,0.08), rgba(10,10,12,0.25)); }
+      .vs-box .lab { font-size: 15px; letter-spacing: 0.3em; color: var(--dim); }
+      .vs-box .nm { margin-top: 18px; font-family: "Noto Serif SC", serif; font-weight: 900; font-size: 48px; }
+      .vs-box .nm em { font-style: normal; color: var(--amber); }
+      .vs-box ul { margin-top: 36px; list-style: none; }
+      .vs-box li { font-size: 28px; letter-spacing: 0.06em; color: var(--muted); padding: 14px 0; border-bottom: 1px solid var(--wline); }
+      .vs-box.hl li { color: var(--ink); }
+      .vs-box li b { color: var(--amber); font-weight: 700; }
+      .intent-pill { position: absolute; left: 150px; top: 780px; display: flex; align-items: center; gap: 18px; }
+
+      .flow { position: absolute; left: 150px; top: 310px; display: flex; gap: 28px; align-items: stretch; }
+      .flow-card { width: 380px; padding: 28px 30px; border: 1px solid var(--wline); background: rgba(14,15,18,0.55); }
+      .flow-card.hl { border-color: rgba(61,207,176,0.7); }
+      .flow-card .lab { font-size: 14px; letter-spacing: 0.28em; color: var(--dim); }
+      .flow-card .nm { margin-top: 14px; font-size: 36px; font-weight: 700; }
+      .flow-card .nm.ok { color: var(--mint); }
+      .flow-card .nm.bad { color: #ff6a5f; }
+      .flow-card .d { margin-top: 20px; font-size: 22px; line-height: 1.55; letter-spacing: 0.04em; color: var(--muted); }
+      .flow-arrow { width: 48px; display: flex; align-items: center; justify-content: center; font-size: 36px; color: var(--amber); font-weight: 700; }
+      .warn { position: absolute; left: 150px; top: 760px; width: 1620px; height: 70px; display: flex; align-items: center; gap: 20px; padding: 0 28px; border: 1px solid rgba(255,106,95,0.45); background: rgba(255,60,48,0.08); }
+      .warn b { font-size: 22px; letter-spacing: 0.16em; color: #ff6a5f; }
+      .warn span { font-size: 24px; letter-spacing: 0.06em; color: var(--ink); }
+
+      .iso-row { position: absolute; left: 150px; top: 320px; display: flex; gap: 40px; }
+      .iso-card { width: 780px; height: 360px; padding: 36px 40px; border: 1px solid var(--wline); background: rgba(14,15,18,0.55); }
+      .iso-card.hi { border-color: rgba(124,211,255,0.65); }
+      .iso-card .lab { font-size: 15px; letter-spacing: 0.3em; color: var(--dim); }
+      .iso-card .v { margin-top: 20px; font-size: 96px; font-weight: 700; line-height: 1; color: var(--amber); }
+      .iso-card.hi .v { color: var(--cyan); }
+      .iso-card .d { margin-top: 28px; font-size: 26px; letter-spacing: 0.06em; color: var(--muted); line-height: 1.55; }
+      .iso-modes { position: absolute; left: 150px; top: 720px; display: flex; gap: 20px; align-items: center; }
+      .iso-modes .chip { font-size: 22px; padding: 10px 22px; }
+
+      .ei-scale { position: absolute; left: 220px; top: 360px; width: 1480px; height: 280px; }
+      .ei-track { position: absolute; left: 0; right: 0; top: 120px; height: 8px; background: rgba(243,240,234,0.12); }
+      .ei-fill { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: linear-gradient(90deg, var(--cyan), var(--amber), #ff6a5f); transform-origin: 50% 50%; }
+      .ei-marks { position: absolute; left: 0; right: 0; top: 0; height: 280px; display: flex; justify-content: space-between; }
+      .ei-m { width: 220px; text-align: center; }
+      .ei-m .v { font-size: 48px; font-weight: 700; }
+      .ei-m .v.lo { color: var(--cyan); }
+      .ei-m .v.mid { color: var(--amber); }
+      .ei-m .v.hi { color: #ff6a5f; }
+      .ei-m .d { margin-top: 160px; font-size: 22px; letter-spacing: 0.08em; color: var(--muted); line-height: 1.5; }
+      .ei-base { position: absolute; left: 0; right: 0; top: 700px; text-align: center; font-size: 28px; letter-spacing: 0.14em; color: var(--mint); }
+
+      .lim { position: absolute; left: 150px; top: 310px; display: flex; gap: 30px; }
+      .lim-card { width: 520px; height: 400px; padding: 30px 32px; border: 1px solid var(--wline); background: rgba(14,15,18,0.55); }
+      .lim-card.hl { border-color: rgba(255,168,92,0.7); }
+      .lim-card .lab { font-size: 14px; letter-spacing: 0.28em; color: var(--dim); }
+      .lim-card .nm { margin-top: 16px; font-family: "Noto Serif SC", serif; font-weight: 900; font-size: 40px; }
+      .lim-card .nm em { font-style: normal; color: var(--amber); }
+      .lim-card .stat { margin-top: 36px; font-size: 64px; font-weight: 700; color: var(--ink); line-height: 1; }
+      .lim-card .stat small { font-size: 28px; color: var(--muted); margin-left: 8px; font-weight: 400; }
+      .lim-card .d { margin-top: 22px; font-size: 22px; letter-spacing: 0.06em; color: var(--muted); line-height: 1.55; }
+      .lim-note { position: absolute; left: 150px; top: 760px; font-size: 24px; letter-spacing: 0.1em; color: var(--amber); }
+
+      .wf { position: absolute; left: 150px; top: 300px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; width: 1620px; }
+      .wf-item { height: 200px; padding: 28px 32px; border: 1px solid var(--wline); background: linear-gradient(180deg, rgba(255,138,42,0.05), rgba(10,10,12,0.2)); }
+      .wf-item .lab { font-size: 14px; letter-spacing: 0.3em; color: var(--dim); }
+      .wf-item .nm { margin-top: 14px; font-size: 40px; font-weight: 700; }
+      .wf-item .nm em { font-style: normal; color: var(--amber); }
+      .wf-item .d { margin-top: 14px; font-size: 22px; letter-spacing: 0.06em; color: var(--muted); }
+
+      .af-row { position: absolute; left: 150px; top: 310px; display: flex; gap: 30px; }
+      .af-card { width: 520px; height: 400px; padding: 30px 32px; border: 1px solid var(--wline); background: rgba(14,15,18,0.55); }
+      .af-card.hl { border-color: rgba(124,211,255,0.65); }
+      .af-card .lab { font-size: 14px; letter-spacing: 0.28em; color: var(--dim); }
+      .af-card .nm { margin-top: 16px; font-family: "Noto Serif SC", serif; font-weight: 900; font-size: 40px; }
+      .af-card .nm em { font-style: normal; color: var(--cyan); }
+      .af-card .d { margin-top: 28px; font-size: 24px; letter-spacing: 0.06em; color: var(--muted); line-height: 1.6; }
+      .af-note { position: absolute; left: 150px; top: 760px; font-size: 24px; letter-spacing: 0.1em; color: var(--amber); }
+
+      .lens { position: absolute; top: 300px; width: 500px; height: 420px; border: 1px solid var(--wline); background: linear-gradient(180deg, rgba(20,21,24,0.5), rgba(8,8,10,0.2)); }
+      .lens.main { border-color: rgba(255,138,42,0.85); box-shadow: 0 0 50px rgba(255,138,42,0.14); }
+      .lens .badge { position: absolute; right: 24px; top: 22px; }
+      .lens .fov { position: absolute; left: 30px; top: 28px; font-size: 48px; font-weight: 700; color: var(--muted); }
+      .lens.main .fov { color: var(--amber); }
+      .lens .role { position: absolute; left: 30px; top: 120px; font-family: "Noto Serif SC", serif; font-weight: 900; font-size: 48px; }
+      .lens .nm { position: absolute; left: 30px; top: 220px; font-size: 26px; font-weight: 700; letter-spacing: 0.04em; }
+      .lens .sp { position: absolute; left: 30px; right: 30px; top: 280px; font-size: 20px; letter-spacing: 0.08em; color: var(--dim); line-height: 1.6; }
+      .kit-bar { position: absolute; left: 150px; top: 760px; width: 1620px; height: 70px; display: flex; align-items: center; gap: 22px; padding: 0 28px; border: 1px solid rgba(255,168,92,0.4); background: rgba(255,138,42,0.06); }
+      .kit-bar b { font-size: 24px; font-weight: 700; letter-spacing: 0.06em; }
+      .kit-bar span { font-size: 20px; letter-spacing: 0.08em; color: var(--muted); }
+
+      .mr { position: absolute; left: 860px; width: 910px; height: 150px; display: flex; align-items: center; gap: 32px; padding: 0 34px; border: 1px solid var(--wline); background: rgba(14,15,18,0.55); }
+      .mr .no { width: 86px; height: 86px; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 700; color: #1a0d02; background: var(--amber); }
+      .mr b { display: block; font-size: 34px; font-weight: 700; letter-spacing: 0.06em; }
+      .mr span { display: block; margin-top: 8px; font-size: 21px; letter-spacing: 0.08em; color: var(--muted); }
+      .dial-hint { position: absolute; left: 150px; top: 780px; font-size: 24px; letter-spacing: 0.12em; color: var(--amber); }
+
+      .s11-pre { position: absolute; left: 0; right: 0; top: 300px; text-align: center; font-size: 32px; letter-spacing: 0.16em; color: var(--muted); }
+      .s11-title { position: absolute; left: 180px; right: 180px; top: 380px; text-align: center; font-size: 72px; line-height: 1.4; font-family: "Noto Serif SC", serif; font-weight: 900; }
+      .s11-title em { font-style: normal; color: var(--amber); }
+      .s11-rule { position: absolute; left: 50%; top: 640px; width: 160px; height: 4px; margin-left: -80px; background: var(--amber); transform-origin: 50% 50%; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="194.926" data-width="1920" data-height="1080">
+      <div id="bg" class="clip bg" data-start="0" data-duration="194.926" data-track-index="0">
+        <div class="wash"></div>
+        <div class="grid"></div>
+        <div class="vignette"></div>
+        <div class="grain"></div>
+        <div class="capband"></div>
+      </div>
+
+      <div id="hud" class="clip hud" data-start="0" data-duration="194.926" data-track-index="0">
+        <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+        <div class="hud-tl mono"><b>ILME-FX3</b><br /><span>CINEMA LINE</span></div>
+        <div class="hud-tr mono"><b>REC</b><br />4K · S-LOG3</div>
+        <div class="hud-bl mono"><span class="dot"></span><em>REC</em><b>FX3 ADVANCED</b></div>
+        <div class="hud-br"><i id="hud-fill"></i></div>
+      </div>
+
+      <section id="s01" class="clip scene" data-start="0.000" data-duration="11.520" data-track-index="1">
+        <div class="inner">
+          <div class="s01-text">
+            <div class="kicker mono">HOOK · 真正的差距</div>
+            <div class="s01-same">几乎是同一块 <b>全画幅传感器</b></div>
+            <div class="s01-strike">不是风扇 <i></i></div>
+            <div class="s01-iso">而是<em>感光度</em>怎么处理</div>
+            <div class="s01-meta mono">FX3 · ILME-FX3　×　A7S III · ILCE-7SM3</div>
+          </div>
+          <div class="cam-pair">
+            <div class="cam-card a s01-ca">
+              <div class="lab mono">STILLS DNA</div>
+              <div class="nm">A7S III</div>
+              <div class="sp">会拍视频的微单<br />拧 ISO = 写增益<br /><b>Flexible 习惯</b></div>
+            </div>
+            <div class="cam-eq mono s01-eq">≈ SENSOR</div>
+            <div class="cam-card b s01-cb">
+              <div class="lab mono">CINEMA LINE</div>
+              <div class="nm" style="color: var(--amber)">FX3</div>
+              <div class="sp">电影机工作流<br />Base 录制 + EI 监看<br /><b>Cine EI</b></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="s02" class="clip scene" data-start="11.520" data-duration="15.170" data-track-index="1">
+        <div class="inner">
+          <div class="head">
+            <div class="kicker mono">MINDSET · 电影机思维</div>
+            <div class="h2">从增益旋钮，到<em>曝光意图</em></div>
+          </div>
+          <div class="vs">
+            <div class="vs-box s02-a">
+              <div class="lab mono">DEFAULT HABIT</div>
+              <div class="nm">会拍视频的<em>微单</em></div>
+              <ul>
+                <li>拧 ISO · 开防抖 · 直接开录</li>
+                <li>把感光度当增益旋钮</li>
+                <li>画面亮了就算曝光对了</li>
+              </ul>
+            </div>
+            <div class="vs-box hl s02-b">
+              <div class="lab mono">CINEMA LINE</div>
+              <div class="nm">真正的<em>曝光意图</em></div>
+              <ul>
+                <li>传感器始终在 Base ISO</li>
+                <li>EI 只改监看与元数据</li>
+                <li><b>先保住动态范围</b></li>
+              </ul>
+            </div>
+          </div>
+          <div class="intent-pill s02-pill">
+            <span class="chip solid">高级玩法</span>
+            <span class="note">感光度 ≠ 增益旋钮</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="s03" class="clip scene" data-start="26.690" data-duration="21.242" data-track-index="1">
+        <div class="inner">
+          <div class="head">
+            <div class="kicker mono">CINE EI · 核心机制</div>
+            <div class="h2">录制锁 Base，EI 只<em>监看</em></div>
+          </div>
+          <div class="flow">
+            <div class="flow-card hl s03-a">
+              <div class="lab mono">CINE EI</div>
+              <div class="nm ok">Base ISO 录制</div>
+              <div class="d">拧 EI 只改监看 LUT 与元数据。素材始终以最大动态范围写入。</div>
+            </div>
+            <div class="flow-arrow s03-ar">vs</div>
+            <div class="flow-card s03-b">
+              <div class="lab mono">FLEXIBLE ISO</div>
+              <div class="nm bad">增益写进素材</div>
+              <div class="d">抬高 ISO 的同时，高光裁切点也提前。看起来更自由，后期少几档。</div>
+            </div>
+            <div class="flow-card s03-c">
+              <div class="lab mono">RESULT</div>
+              <div class="nm">漏掉就亏</div>
+              <div class="d">本该保住的高光，已经在录制时被裁掉，调色救不回来。</div>
+            </div>
+          </div>
+          <div class="warn s03-w"><b class="mono">TRAP</b><span>Flexible ISO 抬感光 = 提前裁高光</span></div>
+        </div>
+      </section>
+
+      <section id="s04" class="clip scene" data-start="47.932" data-duration="21.194" data-track-index="1">
+        <div class="inner">
+          <div class="head">
+            <div class="kicker mono">DUAL BASE · 双原生台阶</div>
+            <div class="h2">八百 / 一万二千八百，是<em>两套增益</em></div>
+          </div>
+          <div class="iso-row">
+            <div class="iso-card s04-a">
+              <div class="lab mono">BASE LOW · 亮场</div>
+              <div class="v mono">800</div>
+              <div class="d">低转换增益台阶。白天、棚内、可控灯光：守住这一档，动态范围最大。</div>
+            </div>
+            <div class="iso-card hi s04-b">
+              <div class="lab mono">BASE HIGH · 暗场</div>
+              <div class="v mono">12800</div>
+              <div class="d">不是把 800 再拉四档，而是另一套转换增益。夜景切过来，干净得多。</div>
+            </div>
+          </div>
+          <div class="iso-modes s04-modes">
+            <span class="chip solid">Cine EI Quick</span>
+            <span class="note">按 EI 自动跳台阶</span>
+            <span class="chip">手动 Cine EI</span>
+            <span class="note">精确控光时自己选 Base</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="s05" class="clip scene" data-start="69.126" data-duration="18.770" data-track-index="1">
+        <div class="inner">
+          <div class="head">
+            <div class="kicker mono">EI OFFSET · ±2 档意图</div>
+            <div class="h2">欠曝保高光，过曝<em>拉暗部</em></div>
+          </div>
+          <div class="ei-scale">
+            <div class="ei-track"><div class="ei-fill"></div></div>
+            <div class="ei-marks">
+              <div class="ei-m s05-lo"><div class="v lo mono">−2 EI</div><div class="d">故意欠曝<br />优先保住高光</div></div>
+              <div class="ei-m s05-mid"><div class="v mid mono">BASE</div><div class="d">标准曝光意图<br />素材始终在此</div></div>
+              <div class="ei-m s05-hi"><div class="v hi mono">+2 EI</div><div class="d">故意过曝<br />优先拉开暗部</div></div>
+            </div>
+          </div>
+          <div class="ei-base mono s05-land">监看会变 · 写入的素材始终停在 Base</div>
+        </div>
+      </section>
+
+      <section id="s06" class="clip scene" data-start="87.896" data-duration="18.266" data-track-index="1">
+        <div class="inner">
+          <div class="head">
+            <div class="kicker mono">LIMITS · 风扇不是无限录</div>
+            <div class="h2">有风扇，也要<em>认清边界</em></div>
+          </div>
+          <div class="lim">
+            <div class="lim-card hl s06-a">
+              <div class="lab mono">FAN HELPS</div>
+              <div class="nm">4K <em>60p</em></div>
+              <div class="stat mono">连续<small>录制</small></div>
+              <div class="d">风扇主要解决 4K 60 帧长时间录。关机温度设「高」。</div>
+            </div>
+            <div class="lim-card s06-b">
+              <div class="lab mono">4K 120p</div>
+              <div class="nm">约 <em>1.1×</em> 裁切</div>
+              <div class="stat mono">≈1<small>小时</small></div>
+              <div class="d">室温连续录大约一小时。Active 防抖在 120 帧不可用。</div>
+            </div>
+            <div class="lim-card s06-c">
+              <div class="lab mono">ACTIVE IBIS</div>
+              <div class="nm">电子补偿</div>
+              <div class="stat mono">再裁<small>一点</small></div>
+              <div class="d">Active 模式平时也会轻微裁切。长焦建议改 Standard。</div>
+            </div>
+          </div>
+          <div class="lim-note mono s06-n">别把「有风扇」理解成无限录</div>
+        </div>
+      </section>
+
+      <section id="s07" class="clip scene" data-start="106.162" data-duration="19.322" data-track-index="1">
+        <div class="inner">
+          <div class="head">
+            <div class="kicker mono">WORKFLOW · 接通专业流程</div>
+            <div class="h2">当电影机用，就要<em>接进工作流</em></div>
+          </div>
+          <div class="wf">
+            <div class="wf-item s07-a">
+              <div class="lab mono">AUDIO</div>
+              <div class="nm">双 <em>XLR</em> · 四声道</div>
+              <div class="d">顶置手柄带来平衡输入，24-bit 四轨直录机内</div>
+            </div>
+            <div class="wf-item s07-b">
+              <div class="lab mono">SYNC</div>
+              <div class="nm"><em>时间码</em> 转接线</div>
+              <div class="d">VMC-BNCM1 接多机 TC，现场同步不用靠拍板硬对</div>
+            </div>
+            <div class="wf-item s07-c">
+              <div class="lab mono">LOOK</div>
+              <div class="nm">十六个用户 <em>LUT</em></div>
+              <div class="d">可导入、可嵌进文件，剪辑软件读到同一套监看</div>
+            </div>
+            <div class="wf-item s07-d">
+              <div class="lab mono">POST</div>
+              <div class="nm"><em>Catalyst</em> 元数据</div>
+              <div class="d">呼吸补偿、防抖、Shot Mark，留给后期精准修正</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="s08" class="clip scene" data-start="125.484" data-duration="19.274" data-track-index="1">
+        <div class="inner">
+          <div class="head">
+            <div class="kicker mono">FOCUS · 驯服 F1.8</div>
+            <div class="h2">一个人，也能像<em>跟焦员</em></div>
+          </div>
+          <div class="af-row">
+            <div class="af-card s08-a">
+              <div class="lab mono">DOF CONTROL</div>
+              <div class="nm">过渡速度<br />切换灵敏度</div>
+              <div class="d">把对焦过渡调慢、主体切换调低，焦点转移就不会乱跳。</div>
+            </div>
+            <div class="af-card hl s08-b">
+              <div class="lab mono">BREATHING</div>
+              <div class="nm">呼吸<em>补偿</em></div>
+              <div class="d">兼容镜头拉焦时，画面不会忽大忽小；也可留给 Catalyst 后期修。</div>
+            </div>
+            <div class="af-card s08-c">
+              <div class="lab mono">AF ASSIST</div>
+              <div class="nm">AF <em>辅助</em></div>
+              <div class="d">自动与手动无缝接力，手转对焦环时 AF 让位，松手再咬回。</div>
+            </div>
+          </div>
+          <div class="af-note mono s08-n">FE 35mm F1.8 · 日常叙事主力</div>
+        </div>
+      </section>
+
+      <section id="s09" class="clip scene" data-start="144.758" data-duration="17.402" data-track-index="1">
+        <div class="inner">
+          <div class="head">
+            <div class="kicker mono">KIT · 镜头与直出</div>
+            <div class="h2">一支三十五，<em>够用</em></div>
+          </div>
+          <div class="lens main s09-a" style="left: 150px">
+            <div class="badge"><span class="chip solid">主力</span></div>
+            <div class="fov mono">35</div>
+            <div class="role">叙事</div>
+            <div class="nm">FE 35mm F1.8</div>
+            <div class="sp">日常一支就够 · 视角自然 · 适合手持</div>
+          </div>
+          <div class="lens s09-b" style="left: 710px">
+            <div class="fov mono">20</div>
+            <div class="role">空间</div>
+            <div class="nm">FE 20mm F1.8 G</div>
+            <div class="sp">补环境与纵深 · 室内扫场</div>
+          </div>
+          <div class="lens s09-c" style="left: 1270px">
+            <div class="fov mono">85</div>
+            <div class="role">特写</div>
+            <div class="nm">FE 85mm F1.8</div>
+            <div class="sp">补人像压缩 · 浅景深细节</div>
+          </div>
+          <div class="kit-bar s09-bar">
+            <span class="chip solid mono">S-Cinetone</span><span>直出</span>
+            <span class="chip mono">S-Log3</span><span>交给 Cine EI</span>
+            <b>·</b>
+            <span>快门 = 帧率 × 2</span>
+            <b>·</b>
+            <span class="chip">可变 ND</span><span>大光圈白天必备</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="s10" class="clip scene" data-start="162.160" data-duration="18.938" data-track-index="1">
+        <div class="inner">
+          <div class="head">
+            <div class="kicker mono">MEMORY · 三个档位</div>
+            <div class="h2">拨一下，就换<em>工作方式</em></div>
+          </div>
+          <svg class="full" viewBox="0 0 1920 1080" style="pointer-events:none">
+            <g class="s10-dial">
+              <circle cx="420" cy="520" r="160" fill="#121318" stroke="rgba(255,168,92,0.6)" stroke-width="2" />
+              <circle cx="420" cy="520" r="110" fill="#0a0b0d" stroke="rgba(243,240,234,0.25)" />
+              <text x="420" y="510" text-anchor="middle" font-family="JetBrains Mono" font-size="28" fill="#ff8a2a" letter-spacing="4">MR</text>
+              <text x="420" y="548" text-anchor="middle" font-family="Noto Sans SC" font-size="18" fill="rgba(236,231,222,0.7)" letter-spacing="6">记忆转盘</text>
+              <g class="s10-knob" style="transform-origin: 420px 520px">
+                <circle cx="420" cy="390" r="14" fill="#ff8a2a" />
+              </g>
+            </g>
+          </svg>
+          <div class="mr s10-c1" style="top: 300px"><div class="no mono">1</div><div><b>叙事</b><span>4K 24p · S-Cinetone</span></div></div>
+          <div class="mr s10-c2" style="top: 480px"><div class="no mono">2</div><div><b>Log</b><span>Cine EI · Base 800 · 嵌 LUT</span></div></div>
+          <div class="mr s10-c3" style="top: 660px"><div class="no mono">3</div><div><b>慢动作</b><span>4K 120p · 快门 1/250</span></div></div>
+          <div class="dial-hint mono s10-hint">现场拨一下转盘</div>
+        </div>
+      </section>
+
+      <section id="s11" class="clip scene" data-start="181.098" data-duration="10.228" data-track-index="1">
+        <div class="inner">
+          <div class="s11-pre mono">CLOSING · 金句</div>
+          <div class="s11-title">FX3 的高级玩法，不是多拍几个格式，<br />而是<em>少拧错一次 ISO</em></div>
+          <div class="s11-rule"></div>
+        </div>
+      </section>
+
+      <div id="cap-000" class="clip caption" data-start="1.448" data-duration="2.248" data-track-index="20"><span>FX3 和 A7S III</span></div>
+      <div id="cap-001" class="clip caption" data-start="3.696" data-duration="2.139" data-track-index="20"><span>几乎是同一块传感器</span></div>
+      <div id="cap-002" class="clip caption" data-start="5.835" data-duration="1.514" data-track-index="20"><span>真正拉开差距的</span></div>
+      <div id="cap-003" class="clip caption" data-start="7.349" data-duration="1.106" data-track-index="20"><span>不是风扇</span></div>
+      <div id="cap-004" class="clip caption" data-start="8.455" data-duration="2.315" data-track-index="20"><span>而是它怎么处理感光度</span></div>
+      <div id="cap-005" class="clip caption" data-start="12.068" data-duration="2.813" data-track-index="20"><span>很多人把它当一台会拍视频的微单</span></div>
+      <div id="cap-006" class="clip caption" data-start="14.881" data-duration="3.185" data-track-index="20"><span>拧 ISO、开防抖、直接开录</span></div>
+      <div id="cap-007" class="clip caption" data-start="18.066" data-duration="2.848" data-track-index="20"><span>可 FX3 属于 Cinema Line</span></div>
+      <div id="cap-008" class="clip caption" data-start="20.914" data-duration="1.310" data-track-index="20"><span>它的高级玩法</span></div>
+      <div id="cap-009" class="clip caption" data-start="22.224" data-duration="2.032" data-track-index="20"><span>是把感光度从增益旋钮</span></div>
+      <div id="cap-010" class="clip caption" data-start="24.256" data-duration="1.934" data-track-index="20"><span>改成曝光意图</span></div>
+      <div id="cap-011" class="clip caption" data-start="27.238" data-duration="2.019" data-track-index="20"><span>关键在 Cine EI</span></div>
+      <div id="cap-012" class="clip caption" data-start="29.257" data-duration="2.500" data-track-index="20"><span>机内始终用 Base ISO 录制</span></div>
+      <div id="cap-013" class="clip caption" data-start="31.757" data-duration="1.010" data-track-index="20"><span>你拧的 EI</span></div>
+      <div id="cap-014" class="clip caption" data-start="32.767" data-duration="2.043" data-track-index="20"><span>只改监看画面和元数据</span></div>
+      <div id="cap-015" class="clip caption" data-start="34.810" data-duration="2.104" data-track-index="20"><span>不会把增益写进素材</span></div>
+      <div id="cap-016" class="clip caption" data-start="36.914" data-duration="2.548" data-track-index="20"><span>Flexible ISO 看起来更自由</span></div>
+      <div id="cap-017" class="clip caption" data-start="39.462" data-duration="1.803" data-track-index="20"><span>但抬高 ISO 的同时</span></div>
+      <div id="cap-018" class="clip caption" data-start="41.265" data-duration="2.007" data-track-index="20"><span>高光也被提前裁掉</span></div>
+      <div id="cap-019" class="clip caption" data-start="43.272" data-duration="1.154" data-track-index="20"><span>漏掉这一点</span></div>
+      <div id="cap-020" class="clip caption" data-start="44.426" data-duration="3.006" data-track-index="20"><span>后期会少掉本该保住的那几档</span></div>
+      <div id="cap-021" class="clip caption" data-start="48.480" data-duration="2.392" data-track-index="20"><span>FX3 有两个原生台阶</span></div>
+      <div id="cap-022" class="clip caption" data-start="50.872" data-duration="2.127" data-track-index="20"><span>八百和一万二千八百</span></div>
+      <div id="cap-023" class="clip caption" data-start="52.999" data-duration="2.885" data-track-index="20"><span>一万二千八百不是把八百再拉四档</span></div>
+      <div id="cap-024" class="clip caption" data-start="55.884" data-duration="1.995" data-track-index="20"><span>而是另一套转换增益</span></div>
+      <div id="cap-025" class="clip caption" data-start="57.879" data-duration="1.262" data-track-index="20"><span>亮场守八百</span></div>
+      <div id="cap-026" class="clip caption" data-start="59.141" data-duration="2.200" data-track-index="20"><span>暗场切一万二千八百</span></div>
+      <div id="cap-027" class="clip caption" data-start="61.341" data-duration="2.139" data-track-index="20"><span>Cine EI Quick 能按你选的</span></div>
+      <div id="cap-028" class="clip caption" data-start="63.480" data-duration="1.647" data-track-index="20"><span>EI 自动跳台阶</span></div>
+      <div id="cap-029" class="clip caption" data-start="65.127" data-duration="1.178" data-track-index="20"><span>要精确控光</span></div>
+      <div id="cap-030" class="clip caption" data-start="66.305" data-duration="2.321" data-track-index="20"><span>就用手动 Cine EI</span></div>
+      <div id="cap-031" class="clip caption" data-start="69.674" data-duration="3.101" data-track-index="20"><span>EI 可以相对 Base 上下各偏两档</span></div>
+      <div id="cap-032" class="clip caption" data-start="72.775" data-duration="1.034" data-track-index="20"><span>想保高光</span></div>
+      <div id="cap-033" class="clip caption" data-start="73.809" data-duration="2.259" data-track-index="20"><span>就故意欠曝、把 EI 调低</span></div>
+      <div id="cap-034" class="clip caption" data-start="76.068" data-duration="0.962" data-track-index="20"><span>想拉暗部</span></div>
+      <div id="cap-035" class="clip caption" data-start="77.030" data-duration="2.392" data-track-index="20"><span>就过曝、把 EI 调高</span></div>
+      <div id="cap-036" class="clip caption" data-start="79.422" data-duration="2.127" data-track-index="20"><span>监看会跟着变亮或变暗</span></div>
+      <div id="cap-037" class="clip caption" data-start="81.549" data-duration="2.873" data-track-index="20"><span>但写入的素材始终停在 Base</span></div>
+      <div id="cap-038" class="clip caption" data-start="84.422" data-duration="2.974" data-track-index="20"><span>这才是曝光意图四个字的落地</span></div>
+      <div id="cap-039" class="clip caption" data-start="88.444" data-duration="1.250" data-track-index="20"><span>风扇解决的</span></div>
+      <div id="cap-040" class="clip caption" data-start="89.694" data-duration="2.320" data-track-index="20"><span>是四K六十帧连续录制</span></div>
+      <div id="cap-041" class="clip caption" data-start="92.014" data-duration="3.257" data-track-index="20"><span>四K一百二十帧仍有约一点一倍裁切</span></div>
+      <div id="cap-042" class="clip caption" data-start="95.271" data-duration="2.212" data-track-index="20"><span>Active 防抖在这一档也不可用</span></div>
+      <div id="cap-043" class="clip caption" data-start="97.483" data-duration="2.620" data-track-index="20"><span>室温下连续录大约一小时</span></div>
+      <div id="cap-044" class="clip caption" data-start="100.103" data-duration="2.656" data-track-index="20"><span>Active 防抖平时也会裁一点</span></div>
+      <div id="cap-045" class="clip caption" data-start="102.759" data-duration="2.903" data-track-index="20"><span>别把有风扇理解成无限录</span></div>
+      <div id="cap-046" class="clip caption" data-start="106.710" data-duration="1.767" data-track-index="20"><span>真正把它当电影机用</span></div>
+      <div id="cap-047" class="clip caption" data-start="108.477" data-duration="1.731" data-track-index="20"><span>还要接通工作流</span></div>
+      <div id="cap-048" class="clip caption" data-start="110.208" data-duration="3.197" data-track-index="20"><span>顶置手柄带来双 XLR 和四声道</span></div>
+      <div id="cap-049" class="clip caption" data-start="113.405" data-duration="2.151" data-track-index="20"><span>时间码用转接线同步多机</span></div>
+      <div id="cap-050" class="clip caption" data-start="115.556" data-duration="2.440" data-track-index="20"><span>最多导入十六个用户 LUT</span></div>
+      <div id="cap-051" class="clip caption" data-start="117.996" data-duration="2.296" data-track-index="20"><span>还能把 LUT 嵌进文件</span></div>
+      <div id="cap-052" class="clip caption" data-start="120.292" data-duration="2.175" data-track-index="20"><span>呼吸补偿和防抖元数据</span></div>
+      <div id="cap-053" class="clip caption" data-start="122.467" data-duration="2.517" data-track-index="20"><span>留给 Catalyst 后期修正</span></div>
+      <div id="cap-054" class="clip caption" data-start="126.032" data-duration="2.452" data-track-index="20"><span>配三十五毫米 F1.8 时</span></div>
+      <div id="cap-055" class="clip caption" data-start="128.484" data-duration="2.320" data-track-index="20"><span>浅景深要靠对焦过渡速度和</span></div>
+      <div id="cap-056" class="clip caption" data-start="130.804" data-duration="2.440" data-track-index="20"><span>主体切换灵敏度来驯服</span></div>
+      <div id="cap-057" class="clip caption" data-start="133.244" data-duration="1.346" data-track-index="20"><span>打开呼吸补偿</span></div>
+      <div id="cap-058" class="clip caption" data-start="134.590" data-duration="2.932" data-track-index="20"><span>兼容镜头拉焦时画面不会忽大忽小</span></div>
+      <div id="cap-059" class="clip caption" data-start="137.522" data-duration="4.051" data-track-index="20"><span>AF 辅助还能在自动和手动之间无缝接力</span></div>
+      <div id="cap-060" class="clip caption" data-start="141.573" data-duration="2.685" data-track-index="20"><span>一个人也能像跟焦员那样稳</span></div>
+      <div id="cap-061" class="clip caption" data-start="145.306" data-duration="1.539" data-track-index="20"><span>镜头不求多</span></div>
+      <div id="cap-062" class="clip caption" data-start="146.845" data-duration="2.187" data-track-index="20"><span>日常三十五毫米够叙事</span></div>
+      <div id="cap-063" class="clip caption" data-start="149.032" data-duration="3.702" data-track-index="20"><span>再备二十毫米补空间、八十五毫米补特写</span></div>
+      <div id="cap-064" class="clip caption" data-start="152.734" data-duration="1.899" data-track-index="20"><span>S-Cinetone 适合直出</span></div>
+      <div id="cap-065" class="clip caption" data-start="154.633" data-duration="2.320" data-track-index="20"><span>S-Log3 交给 Cine EI</span></div>
+      <div id="cap-066" class="clip caption" data-start="156.953" data-duration="1.574" data-track-index="20"><span>快门守帧率两倍</span></div>
+      <div id="cap-067" class="clip caption" data-start="158.527" data-duration="3.133" data-track-index="20"><span>大光圈白天记得加可变 ND</span></div>
+      <div id="cap-068" class="clip caption" data-start="162.708" data-duration="1.911" data-track-index="20"><span>最后存三个记忆档</span></div>
+      <div id="cap-069" class="clip caption" data-start="164.619" data-duration="1.106" data-track-index="20"><span>一档叙事</span></div>
+      <div id="cap-070" class="clip caption" data-start="165.725" data-duration="1.346" data-track-index="20"><span>四K二十四帧</span></div>
+      <div id="cap-071" class="clip caption" data-start="167.071" data-duration="1.262" data-track-index="20"><span>S-Cinetone</span></div>
+      <div id="cap-072" class="clip caption" data-start="168.333" data-duration="1.010" data-track-index="20"><span>二档 Log</span></div>
+      <div id="cap-073" class="clip caption" data-start="169.343" data-duration="0.973" data-track-index="20"><span>Cine EI</span></div>
+      <div id="cap-074" class="clip caption" data-start="170.316" data-duration="0.914" data-track-index="20"><span>Base 八百</span></div>
+      <div id="cap-075" class="clip caption" data-start="171.230" data-duration="1.334" data-track-index="20"><span>嵌 LUT</span></div>
+      <div id="cap-076" class="clip caption" data-start="172.564" data-duration="1.346" data-track-index="20"><span>三档慢动作</span></div>
+      <div id="cap-077" class="clip caption" data-start="173.910" data-duration="1.454" data-track-index="20"><span>四K一百二十帧</span></div>
+      <div id="cap-078" class="clip caption" data-start="175.364" data-duration="2.212" data-track-index="20"><span>快门二百五十分之一秒</span></div>
+      <div id="cap-079" class="clip caption" data-start="177.576" data-duration="1.166" data-track-index="20"><span>现场拨一下</span></div>
+      <div id="cap-080" class="clip caption" data-start="178.742" data-duration="1.856" data-track-index="20"><span>就换工作方式</span></div>
+      <div id="cap-081" class="clip caption" data-start="181.646" data-duration="1.863" data-track-index="20"><span>FX3 的高级玩法</span></div>
+      <div id="cap-082" class="clip caption" data-start="183.509" data-duration="1.527" data-track-index="20"><span>不是多拍几个格式</span></div>
+      <div id="cap-083" class="clip caption" data-start="185.036" data-duration="2.740" data-track-index="20"><span>而是少拧错一次 ISO</span></div>
+
+      <!-- 片尾卡由 make_video.py 插在下一行之前，模板里不要再写第二张 -->
+      <section id="endcard" class="clip" data-start="191.326" data-duration="3.600" data-track-index="8" style="position:absolute;left:0;right:0;top:0;bottom:8px;background:#fbf5ec;z-index:4;">
+        <div style="position:absolute;inset:0;background-image:radial-gradient(rgba(34,37,58,.08) 2px, transparent 2.5px);background-size:40px 40px;"></div>
+        <div class="endcard-inner" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 72px 36px;opacity:0;">
+          <div style="font-family:'Noto Sans SC',sans-serif;font-weight:700;font-size:26px;letter-spacing:.42em;color:#4c536c;">更多内容</div>
+          <div style="margin-top:20px;font-family:'Noto Sans SC',sans-serif;font-weight:700;font-size:64px;letter-spacing:.01em;color:#22253a;">www.chinadong.net</div>
+          <div style="margin-top:28px;width:88px;height:6px;border-radius:3px;background:#e8553f;"></div>
+        </div>
+      </section>
+      <audio id="narration" src="assets/narration.mp3" data-start="0" data-duration="194.926" data-track-index="30" data-volume="1"></audio>
+      <audio id="bgm" src="assets/bgm.mp3" data-start="0" data-duration="194.926" data-track-index="31" data-volume="0.2"></audio>
+    </div>
+
+    <script>
+      const T = {"s01": {"start": 0.0, "dur": 11.52, "end": 11.52, "vo": 1.4, "speech": 9.12, "cues": {"same": 4.188, "not": 7.349, "iso": 8.876}}, "s02": {"start": 11.52, "dur": 15.17, "end": 26.69, "vo": 12.02, "speech": 13.92, "cues": {"think": 13.342, "cine": 19.7, "intent": 24.616}}, "s03": {"start": 26.69, "dur": 21.242, "end": 47.932, "vo": 27.19, "speech": 19.992, "cues": {"cineei": 27.959, "base": 30.171, "flex": 36.914, "clip": 41.926}}, "s04": {"start": 47.932, "dur": 21.194, "end": 69.126, "vo": 48.432, "speech": 19.944, "cues": {"dual": 50.872, "notpull": 54.165, "quick": 61.341, "manual": 66.557}}, "s05": {"start": 69.126, "dur": 18.77, "end": 87.896, "vo": 69.626, "speech": 17.52, "cues": {"range": 71.092, "hi": 73.027, "lo": 76.261, "land": 84.938}}, "s06": {"start": 87.896, "dur": 18.266, "end": 106.162, "vo": 88.396, "speech": 17.016, "cues": {"fan": 90.259, "crop": 93.817, "hour": 98.576, "active": 95.271}}, "s07": {"start": 106.162, "dur": 19.322, "end": 125.484, "vo": 106.662, "speech": 18.072, "cues": {"xlr": 111.265, "tc": 113.405, "lut": 116.217, "meta": 122.816}}, "s08": {"start": 125.484, "dur": 19.274, "end": 144.758, "vo": 125.984, "speech": 18.024, "cues": {"lens": 126.26, "breath": 133.568, "af": 137.522, "pro": 142.462}}, "s09": {"start": 144.758, "dur": 17.402, "end": 162.16, "vo": 145.258, "speech": 16.152, "cues": {"main": 147.301, "look": 152.734, "log": 154.633, "nd": 160.078}}, "s10": {"start": 162.16, "dur": 18.938, "end": 181.098, "vo": 162.66, "speech": 17.688, "cues": {"c1": 164.619, "c2": 168.333, "c3": 172.564, "dial": 178.021}}, "s11": {"start": 181.098, "dur": 10.228, "end": 191.326, "vo": 181.598, "speech": 5.928, "cues": {"not": 183.749, "final": 185.312}}};
+      const TOTAL = Number(document.getElementById("root").dataset.duration);
+      const tl = gsap.timeline({ paused: true });
+      const C = (s, k) => T[s].cues[k];
+      function reveal(sel, at, from, opts) {
+        tl.fromTo(sel, Object.assign({ opacity: 0 }, from || { y: 34 }), Object.assign({ opacity: 1, x: 0, y: 0, scale: 1, rotate: 0, duration: 0.6, ease: "power3.out" }, opts || {}), at);
+      }
+      function sceneOut(id) {
+        tl.to(`#${id} .inner`, { opacity: 0, y: -18, duration: 0.42, ease: "power2.in" }, T[id].end - 0.44);
+      }
+
+      tl.fromTo("#hud-fill", { scaleX: 0 }, { scaleX: 1, duration: TOTAL, ease: "none" }, 0);
+
+      reveal("#s01 .kicker", T.s01.start + 0.2, { y: 20 });
+      reveal("#s01 .s01-same", C("s01", "same"), { y: 28 });
+      reveal("#s01 .s01-strike", C("s01", "not"), { y: 24 });
+      tl.fromTo("#s01 .s01-strike i", { scaleX: 0 }, { scaleX: 1, duration: 0.45, ease: "power3.out" }, C("s01", "not") + 0.15);
+      reveal("#s01 .s01-iso", C("s01", "iso"), { y: 30, scale: 0.96 }, { duration: 0.8 });
+      reveal("#s01 .s01-meta", C("s01", "iso") + 0.5, { y: 16 });
+      reveal("#s01 .s01-ca", C("s01", "same") + 0.2, { x: -40 });
+      reveal("#s01 .s01-eq", C("s01", "same") + 0.35, { scale: 0.8 });
+      reveal("#s01 .s01-cb", C("s01", "iso") - 0.1, { x: 40 });
+      sceneOut("s01");
+
+      reveal("#s02 .kicker", T.s02.start + 0.15, { y: 16 });
+      reveal("#s02 .h2", T.s02.start + 0.3, { y: 28 });
+      reveal("#s02 .s02-a", C("s02", "think"), { x: -36 });
+      reveal("#s02 .s02-b", C("s02", "cine"), { x: 36 });
+      reveal("#s02 .s02-pill", C("s02", "intent"), { y: 20 });
+      sceneOut("s02");
+
+      reveal("#s03 .kicker", T.s03.start + 0.15, { y: 16 });
+      reveal("#s03 .h2", T.s03.start + 0.3, { y: 28 });
+      reveal("#s03 .s03-a", C("s03", "cineei"), { y: 30 });
+      reveal("#s03 .s03-ar", C("s03", "base"), { scale: 0.6 });
+      reveal("#s03 .s03-b", C("s03", "flex"), { y: 30 });
+      reveal("#s03 .s03-c", C("s03", "clip"), { y: 30 });
+      reveal("#s03 .s03-w", C("s03", "clip") + 0.2, { y: 18 });
+      sceneOut("s03");
+
+      reveal("#s04 .kicker", T.s04.start + 0.15, { y: 16 });
+      reveal("#s04 .h2", T.s04.start + 0.3, { y: 28 });
+      reveal("#s04 .s04-a", C("s04", "dual"), { x: -30 });
+      reveal("#s04 .s04-b", C("s04", "notpull"), { x: 30 });
+      reveal("#s04 .s04-modes", C("s04", "quick"), { y: 20 });
+      sceneOut("s04");
+
+      reveal("#s05 .kicker", T.s05.start + 0.15, { y: 16 });
+      reveal("#s05 .h2", T.s05.start + 0.3, { y: 28 });
+      reveal("#s05 .ei-track", C("s05", "range"), { scaleX: 0.2 }, { duration: 0.7 });
+      reveal("#s05 .s05-lo", C("s05", "hi"), { y: 24 });
+      reveal("#s05 .s05-mid", C("s05", "range"), { y: 24 });
+      reveal("#s05 .s05-hi", C("s05", "lo"), { y: 24 });
+      reveal("#s05 .s05-land", C("s05", "land"), { y: 16 });
+      sceneOut("s05");
+
+      reveal("#s06 .kicker", T.s06.start + 0.15, { y: 16 });
+      reveal("#s06 .h2", T.s06.start + 0.3, { y: 28 });
+      reveal("#s06 .s06-a", C("s06", "fan"), { y: 32 });
+      reveal("#s06 .s06-b", C("s06", "crop"), { y: 32 });
+      reveal("#s06 .s06-c", C("s06", "active"), { y: 32 });
+      reveal("#s06 .s06-n", C("s06", "hour"), { y: 16 });
+      sceneOut("s06");
+
+      reveal("#s07 .kicker", T.s07.start + 0.15, { y: 16 });
+      reveal("#s07 .h2", T.s07.start + 0.3, { y: 28 });
+      reveal("#s07 .s07-a", C("s07", "xlr"), { y: 28 });
+      reveal("#s07 .s07-b", C("s07", "tc"), { y: 28 });
+      reveal("#s07 .s07-c", C("s07", "lut"), { y: 28 });
+      reveal("#s07 .s07-d", C("s07", "meta"), { y: 28 });
+      sceneOut("s07");
+
+      reveal("#s08 .kicker", T.s08.start + 0.15, { y: 16 });
+      reveal("#s08 .h2", T.s08.start + 0.3, { y: 28 });
+      reveal("#s08 .s08-a", C("s08", "lens"), { y: 32 });
+      reveal("#s08 .s08-b", C("s08", "breath"), { y: 32 });
+      reveal("#s08 .s08-c", C("s08", "af"), { y: 32 });
+      reveal("#s08 .s08-n", C("s08", "pro"), { y: 16 });
+      sceneOut("s08");
+
+      reveal("#s09 .kicker", T.s09.start + 0.15, { y: 16 });
+      reveal("#s09 .h2", T.s09.start + 0.3, { y: 28 });
+      reveal("#s09 .s09-a", C("s09", "main"), { y: 36, scale: 0.96 });
+      reveal("#s09 .s09-b", C("s09", "main") + 0.25, { y: 36 });
+      reveal("#s09 .s09-c", C("s09", "main") + 0.45, { y: 36 });
+      reveal("#s09 .s09-bar", C("s09", "look"), { y: 20 });
+      sceneOut("s09");
+
+      reveal("#s10 .kicker", T.s10.start + 0.15, { y: 16 });
+      reveal("#s10 .h2", T.s10.start + 0.3, { y: 28 });
+      reveal("#s10 .s10-dial", T.s10.start + 0.4, { scale: 0.9 });
+      reveal("#s10 .s10-c1", C("s10", "c1"), { x: 40 });
+      reveal("#s10 .s10-c2", C("s10", "c2"), { x: 40 });
+      reveal("#s10 .s10-c3", C("s10", "c3"), { x: 40 });
+      tl.fromTo("#s10 .s10-knob", { rotation: -40 }, { rotation: 50, duration: 1.2, ease: "power2.inOut" }, C("s10", "dial"));
+      reveal("#s10 .s10-hint", C("s10", "dial"), { y: 16 });
+      sceneOut("s10");
+
+      reveal("#s11 .s11-pre", T.s11.start + 0.2, { y: 16 });
+      reveal("#s11 .s11-title", C("s11", "not"), { y: 28, scale: 0.96 }, { duration: 0.85 });
+      tl.fromTo("#s11 .s11-rule", { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.55, ease: "power3.out" }, C("s11", "final"));
+      sceneOut("s11");
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  <script>
+      (function () {
+        var roots = window.__timelines || {};
+        var keys = Object.keys(roots);
+        var tl = roots.main || (keys.length ? roots[keys[0]] : null);
+        var card = document.querySelector("#endcard .endcard-inner");
+        var node = document.getElementById("endcard");
+        if (!tl || !card || !node) return;
+        tl.fromTo(card, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, Number(node.dataset.start));
+        tl.seek(0);
+      })();
+    </script>
+  </body>
+</html>
