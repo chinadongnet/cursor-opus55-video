@@ -1,0 +1,84 @@
+{
+  "title": "别再用错 ISO｜索尼 FX3 真正拉开差距的高级玩法",
+  "voice": "zh-CN-XiaoxiaoNeural",
+  "style": "gentle",
+  "rate": "+4%",
+  "lead": 0.5,
+  "pause": 0.75,
+  "outro": 0,
+  "bgm": { "style": "space", "volume": 0.2 },
+  "fonts": {
+    "Noto Sans SC": {
+      "400": "https://cdn.jsdelivr.net/gh/notofonts/noto-cjk@main/Sans/SubsetOTF/SC/NotoSansSC-Regular.otf",
+      "700": "https://cdn.jsdelivr.net/gh/notofonts/noto-cjk@main/Sans/SubsetOTF/SC/NotoSansSC-Bold.otf"
+    },
+    "Noto Serif SC": {
+      "700": "https://cdn.jsdelivr.net/gh/notofonts/noto-cjk@main/Serif/SubsetOTF/SC/NotoSerifSC-Bold.otf",
+      "900": "https://cdn.jsdelivr.net/gh/notofonts/noto-cjk@main/Serif/SubsetOTF/SC/NotoSerifSC-Black.otf"
+    },
+    "JetBrains Mono": {
+      "400": "https://cdn.jsdelivr.net/gh/JetBrains/JetBrainsMono@master/fonts/ttf/JetBrainsMono-Regular.ttf",
+      "700": "https://cdn.jsdelivr.net/gh/JetBrains/JetBrainsMono@master/fonts/ttf/JetBrainsMono-Bold.ttf"
+    }
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "lead": 1.4,
+      "pause": 1.0,
+      "text": "FX3 和 A7S III，几乎是同一块传感器。真正拉开差距的，不是风扇，而是它怎么处理感光度。",
+      "cues": { "same": "同一块传感器", "not": "不是风扇", "iso": "怎么处理感光度" }
+    },
+    {
+      "id": "s02",
+      "text": "很多人把它当一台会拍视频的微单：拧 ISO、开防抖、直接开录。可 FX3 属于 Cinema Line。它的高级玩法，是把感光度从增益旋钮，改成曝光意图。",
+      "cues": { "think": "会拍视频的微单", "cine": "Cinema Line", "intent": "曝光意图" }
+    },
+    {
+      "id": "s03",
+      "text": "关键在 Cine EI。机内始终用 Base ISO 录制，你拧的 EI，只改监看画面和元数据，不会把增益写进素材。Flexible ISO 看起来更自由，但抬高 ISO 的同时，高光也被提前裁掉。漏掉这一点，后期会少掉本该保住的那几档。",
+      "cues": { "cineei": "Cine EI", "base": "Base ISO 录制", "flex": "Flexible ISO", "clip": "提前裁掉" }
+    },
+    {
+      "id": "s04",
+      "text": "FX3 有两个原生台阶：八百和一万二千八百。一万二千八百不是把八百再拉四档，而是另一套转换增益。亮场守八百，暗场切一万二千八百。Cine EI Quick 能按你选的 EI 自动跳台阶；要精确控光，就用手动 Cine EI。",
+      "cues": { "dual": "八百和一万二千八百", "notpull": "不是把八百再拉四档", "quick": "Cine EI Quick", "manual": "手动 Cine EI" }
+    },
+    {
+      "id": "s05",
+      "text": "EI 可以相对 Base 上下各偏两档。想保高光，就把 EI 调高，监看变亮，你会减光，传感器实际欠曝；想拉暗部，就把 EI 调低，监看变暗，你会加光。监看会变，素材始终停在 Base。这才是曝光意图四个字的落地。",
+      "cues": { "range": "上下各偏两档", "hi": "保高光", "lo": "拉暗部", "land": "曝光意图" }
+    },
+    {
+      "id": "s06",
+      "text": "风扇解决的，是四K六十帧连续录制。四K一百二十帧仍有约一点一倍裁切，Active 防抖在这一档也不可用；室温下连续录大约一小时。Active 防抖平时也会裁一点。别把有风扇理解成无限录。",
+      "cues": { "fan": "六十帧连续录制", "crop": "一点一倍裁切", "hour": "大约一小时", "active": "Active 防抖" }
+    },
+    {
+      "id": "s07",
+      "text": "真正把它当电影机用，还要接通工作流。顶置手柄带来双 XLR 和四声道；时间码用转接线同步多机；最多导入十六个用户 LUT，还能把 LUT 嵌进文件。呼吸补偿和防抖元数据，留给 Catalyst 后期修正。",
+      "cues": { "xlr": "双 XLR", "tc": "时间码", "lut": "十六个用户 LUT", "meta": "Catalyst" }
+    },
+    {
+      "id": "s08",
+      "text": "配三十五毫米 F1.8 时，浅景深要靠对焦过渡速度和主体切换灵敏度来驯服。打开呼吸补偿，兼容镜头拉焦时画面不会忽大忽小；AF 辅助还能在自动和手动之间无缝接力。一个人也能像跟焦员那样稳。",
+      "cues": { "lens": "三十五毫米 F1.8", "breath": "呼吸补偿", "af": "AF 辅助", "pro": "跟焦员" }
+    },
+    {
+      "id": "s09",
+      "text": "镜头不求多。日常三十五毫米够叙事；再备二十毫米补空间、八十五毫米补特写。S-Cinetone 适合直出，S-Log3 交给 Cine EI。快门守帧率两倍，大光圈白天记得加可变 ND。",
+      "cues": { "main": "三十五毫米", "look": "S-Cinetone", "log": "S-Log3", "nd": "可变 ND" }
+    },
+    {
+      "id": "s10",
+      "text": "最后存三个记忆档。一档叙事：四K二十四帧，S-Cinetone。二档 Log：Cine EI，Base 八百，嵌 LUT。三档慢动作：四K一百二十帧，快门二百五十分之一秒。现场按一下 MODE，选 MR 一到三，就换工作方式。",
+      "cues": { "c1": "一档叙事", "c2": "二档 Log", "c3": "三档慢动作", "mode": "按一下 MODE" }
+    },
+    {
+      "id": "s11",
+      "pause": 3.8,
+      "text": "FX3 的高级玩法，不是多拍几个格式，而是少拧错一次 ISO。",
+      "cues": { "not": "多拍几个格式", "final": "少拧错一次 ISO" }
+    }
+  ]
+}
