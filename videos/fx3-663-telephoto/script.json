@@ -1,0 +1,84 @@
+{
+  "title": "加了增距镜反而更难拍｜FX3 + 663 长焦的高级玩法",
+  "voice": "zh-CN-XiaoxiaoNeural",
+  "style": "gentle",
+  "rate": "+4%",
+  "lead": 0.5,
+  "pause": 0.75,
+  "outro": 0,
+  "bgm": { "style": "space", "volume": 0.2 },
+  "fonts": {
+    "Noto Sans SC": {
+      "400": "https://cdn.jsdelivr.net/gh/notofonts/noto-cjk@main/Sans/SubsetOTF/SC/NotoSansSC-Regular.otf",
+      "700": "https://cdn.jsdelivr.net/gh/notofonts/noto-cjk@main/Sans/SubsetOTF/SC/NotoSansSC-Bold.otf"
+    },
+    "Noto Serif SC": {
+      "700": "https://cdn.jsdelivr.net/gh/notofonts/noto-cjk@main/Serif/SubsetOTF/SC/NotoSerifSC-Bold.otf",
+      "900": "https://cdn.jsdelivr.net/gh/notofonts/noto-cjk@main/Serif/SubsetOTF/SC/NotoSerifSC-Black.otf"
+    },
+    "JetBrains Mono": {
+      "400": "https://cdn.jsdelivr.net/gh/JetBrains/JetBrainsMono@master/fonts/ttf/JetBrainsMono-Regular.ttf",
+      "700": "https://cdn.jsdelivr.net/gh/JetBrains/JetBrainsMono@master/fonts/ttf/JetBrainsMono-Bold.ttf"
+    }
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "lead": 1.2,
+      "pause": 1.0,
+      "text": "六百毫米，加一枚两倍增距镜，就是一千二百毫米。可装在 FX3 上，这一步会让对焦退回反差检测，比不装还难拍。",
+      "cues": { "f600": "六百毫米", "f1200": "一千二百毫米", "cdaf": "反差检测", "worse": "比不装还难拍" }
+    },
+    {
+      "id": "s02",
+      "text": "这支被叫作 663 的 FE 600 毫米 F6.3 GM，只有九百九十五克，配 FX3 一共约一点七公斤，能手持。很多人以为，长焦的玩法就是想办法更远。但在 FX3 上，更远这件事，有三道看不见的墙。",
+      "cues": { "weight": "九百九十五克", "kit": "一点七公斤", "farther": "想办法更远", "walls": "三道看不见的墙" }
+    },
+    {
+      "id": "s03",
+      "text": "第一道墙是像素。FX3 的视频传感器只有约一千万像素，刚好够 4K。所以它没有 4K 的 Super 35 裁切，切到 APS-C 只能拍全高清。清晰影像变焦能推到一点五倍，但那是插值放大。在 FX3 上，任何数码推近，都在消耗细节。",
+      "cues": { "px": "一千万像素", "nos35": "Super 35 裁切", "fhd": "只能拍全高清", "ciz": "插值放大", "cost": "消耗细节" }
+    },
+    {
+      "id": "s04",
+      "text": "第二道墙是对焦。官方兼容表写得很清楚：一点四倍增距镜完全兼容，八百四十毫米 F9，相位对焦照常工作；换成两倍，一千二百毫米 F13，相位对焦失效，只剩反差对焦，视频里会来回拉风箱。要更远，选一点四倍。",
+      "cues": { "tc14": "一点四倍增距镜", "pdaf": "相位对焦照常工作", "tc20": "换成两倍", "hunt": "来回拉风箱", "pick": "选一点四倍" }
+    },
+    {
+      "id": "s05",
+      "text": "第三道墙是防抖。663 支持机身和镜头协同防抖，可 FX3 不在支持名单里。FX3 的说明书还写着：焦距在两百毫米以上，机身防抖建议用 Standard，而不是 Active。在六百毫米，稳定要交给镜头的光学防抖。",
+      "cues": { "sync": "协同防抖", "notlist": "不在支持名单里", "std": "建议用 Standard", "oss": "镜头的光学防抖" }
+    },
+    {
+      "id": "s06",
+      "text": "FX3 没有取景器，长焦手持少了脸贴机身这第三个支点。给屏幕装一个取景放大器，或者把镜头脚架座接到独脚架上，让重心落在镜头，而不是机身。快门依然守帧率两倍，二十四帧用五十分之一秒，靠支撑压抖动，而不是靠快门。",
+      "cues": { "noevf": "没有取景器", "loupe": "取景放大器", "mono": "独脚架", "cg": "重心落在镜头", "shutter": "五十分之一秒" }
+    },
+    {
+      "id": "s07",
+      "text": "还要知道，FX3 的动物眼部识别只在拍照时生效，录视频时认不出鸟眼。所以视频里用实时追踪，先框住鸟身；鸟飞出画面再回来，就用 AF 辅助手拧对焦环接管，松手再交回自动。663 的呼吸补偿在 FX3 上可用，拉焦时画面不会忽大忽小。",
+      "cues": { "noeye": "认不出鸟眼", "track": "实时追踪", "assist": "AF 辅助", "breath": "呼吸补偿" }
+    },
+    {
+      "id": "s08",
+      "text": "F6.3 看起来暗，可六百除以六点三，入瞳有九十五毫米，比 400 F4.5 还宽。真正吃亏的是黄昏和林下。这时用上一期讲的 Cine EI，切到 Base 一万二千八百，比在八百上硬拉增益干净得多。",
+      "cues": { "pupil": "九十五毫米", "wider": "比 400 F4.5 还宽", "dusk": "黄昏和林下", "base": "Base 一万二千八百" }
+    },
+    {
+      "id": "s09",
+      "text": "最后一道墙在空气里。六百毫米隔着一百米拍，正午的地面热浪会让画面像水波一样扭动，再好的镜头也救不回来，远景要去清晨拍。反过来，663 最近对焦二点五米，放大零点二五倍，能贴近拍蝴蝶，把背景压成一片奶油。",
+      "cues": { "air": "在空气里", "heat": "热浪", "morning": "去清晨拍", "macro": "二点五米", "cream": "一片奶油" }
+    },
+    {
+      "id": "s10",
+      "text": "把它们存成三个记忆档。MR1 远景：4K 二十四帧，一点四倍增距，防抖 Standard。MR2 黄昏：Cine EI，Base 一万二千八百。MR3 慢动作：4K 一百二十帧，裁切一点一倍，约六百六十毫米。",
+      "cues": { "m1": "MR1 远景", "m2": "MR2 黄昏", "m3": "MR3 慢动作", "f660": "六百六十毫米" }
+    },
+    {
+      "id": "s11",
+      "pause": 3.8,
+      "text": "长焦的高级玩法，不是想办法更远，而是知道在哪一步，画质开始被偷走。",
+      "cues": { "not": "想办法更远", "final": "画质开始被偷走" }
+    }
+  ]
+}
