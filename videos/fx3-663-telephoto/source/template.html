@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="zh-CN" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      /*@FONTS@*/
+
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #060708; }
+      :root {
+        --bg: #060708; --ink: #f3f0ea; --muted: rgba(236, 231, 222, 0.74); --dim: rgba(222, 216, 205, 0.64);
+        --amber: #ff8a2a; --amber2: #ffb566; --cyan: #7cd3ff; --mint: #3dcfb0; --red: #ff6a5f;
+        --wline: rgba(243, 240, 234, 0.16);
+      }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: "Noto Sans SC", sans-serif; }
+      .mono { font-family: "JetBrains Mono", "Noto Sans SC", monospace; }
+      .full { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+
+      .bg { position: absolute; inset: 0; }
+      .wash { position: absolute; inset: 0; background:
+        radial-gradient(1100px 700px at 74% 30%, rgba(255, 138, 42, 0.10), transparent 62%),
+        radial-gradient(900px 640px at 14% 86%, rgba(61, 207, 176, 0.07), transparent 64%),
+        radial-gradient(1500px 950px at 50% 50%, #101114, #060708 72%); }
+      .grid { position: absolute; inset: 0; background-image:
+        linear-gradient(rgba(243, 240, 234, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(243, 240, 234, 0.03) 1px, transparent 1px);
+        background-size: 120px 120px; background-position: 0 -60px; }
+      .bokeh { position: absolute; border-radius: 50%; }
+      .vignette { position: absolute; inset: 0; background: radial-gradient(1300px 820px at 50% 46%, transparent 55%, rgba(0, 0, 0, 0.74) 100%); }
+      .grain { position: absolute; inset: 0; opacity: 0.07; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 0'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>"); }
+      .capband { position: absolute; left: 0; right: 0; bottom: 0; height: 240px; background: linear-gradient(to top, rgba(3, 3, 4, 0.84), transparent); }
+
+      .hud { position: absolute; inset: 0; pointer-events: none; }
+      .corner { position: absolute; width: 34px; height: 34px; border-color: rgba(243, 240, 234, 0.5); border-style: solid; border-width: 0; }
+      .corner.tl { left: 40px; top: 40px; border-left-width: 2px; border-top-width: 2px; }
+      .corner.tr { right: 40px; top: 40px; border-right-width: 2px; border-top-width: 2px; }
+      .corner.bl { left: 40px; bottom: 40px; border-left-width: 2px; border-bottom-width: 2px; }
+      .corner.br { right: 40px; bottom: 40px; border-right-width: 2px; border-bottom-width: 2px; }
+      .hud-tl { position: absolute; left: 88px; top: 52px; font-size: 14px; letter-spacing: 0.22em; color: rgba(236, 231, 222, 0.74); line-height: 1.9; }
+      .hud-tl b { color: var(--amber); font-weight: 700; font-size: 18px; letter-spacing: 0.1em; }
+      .hud-tr { position: absolute; right: 88px; top: 52px; text-align: right; font-size: 14px; letter-spacing: 0.22em; color: var(--dim); line-height: 1.9; }
+      .hud-tr b { font-size: 22px; color: var(--amber); font-weight: 700; letter-spacing: 0.08em; }
+      .hud-tr .cn { font-family: "Noto Sans SC", sans-serif; letter-spacing: 0.26em; color: rgba(236, 231, 222, 0.8); }
+      .hud-bl { position: absolute; left: 88px; bottom: 54px; font-size: 14px; letter-spacing: 0.22em; color: var(--dim); }
+      .hud-bl .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #ff3b30; margin-right: 10px; vertical-align: 1px; }
+      .hud-bl em { font-style: normal; color: var(--red); margin-right: 14px; }
+      .hud-bl b { color: rgba(236, 231, 222, 0.85); font-weight: 400; }
+      .hud-br { position: absolute; right: 88px; bottom: 60px; width: 220px; height: 2px; background: rgba(243, 240, 234, 0.14); }
+      .hud-br i { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: var(--amber); transform-origin: 0 50%; }
+      #scan { position: absolute; left: 0; right: 0; top: 0; height: 2px; opacity: 0; background: linear-gradient(90deg, transparent, rgba(255, 168, 92, 0.9) 30%, rgba(255, 236, 214, 1) 50%, rgba(255, 168, 92, 0.9) 70%, transparent); }
+      #blackout { position: absolute; inset: 0; background: #000; opacity: 0; }
+
+      .scene { position: absolute; inset: 0; }
+      .inner { position: absolute; inset: 0; }
+      .kicker { font-size: 16px; letter-spacing: 0.32em; color: var(--amber); display: flex; align-items: center; gap: 18px; }
+      .kicker::before { content: ""; width: 44px; height: 1px; background: currentColor; opacity: 0.8; }
+      .h2 { font-family: "Noto Serif SC", serif; font-weight: 900; font-size: 56px; line-height: 1.3; letter-spacing: 0.02em; color: var(--ink); }
+      .h2 em { font-style: normal; color: var(--amber); }
+      .head { position: absolute; left: 150px; top: 128px; }
+      .head .h2 { margin-top: 16px; }
+      .lab { font-size: 14px; letter-spacing: 0.28em; color: var(--dim); }
+
+      .caption { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 66px; pointer-events: none; }
+      .caption span { display: block; max-width: 1320px; text-align: center; color: #f7f4ee; font-size: 34px; line-height: 1.45; letter-spacing: 0.06em; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95), 0 0 3px rgba(0, 0, 0, 0.9); }
+
+      .s01-text { position: absolute; left: 150px; top: 200px; width: 760px; }
+      .s01-fl { margin-top: 26px; font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 150px; line-height: 1; color: var(--ink); letter-spacing: -0.02em; }
+      .s01-fl small { font-size: 54px; color: var(--muted); margin-left: 12px; }
+      .s01-tc { margin-top: 22px; display: inline-block; padding: 8px 20px; background: var(--amber); color: #1a0d02; font-size: 24px; font-weight: 700; letter-spacing: 0.08em; }
+      .s01-cdaf { margin-top: 40px; font-family: "Noto Serif SC", serif; font-weight: 900; font-size: 58px; line-height: 1.3; }
+      .s01-cdaf em { font-style: normal; color: var(--red); }
+      .s01-worse { margin-top: 14px; font-size: 32px; font-weight: 700; color: var(--red); letter-spacing: 0.08em; }
+
+      .mr { position: absolute; left: 860px; width: 910px; height: 140px; display: flex; align-items: center; gap: 30px; padding: 0 32px; border: 1px solid var(--wline); background: rgba(14, 15, 18, 0.55); }
+      .mr .no { width: 96px; height: 80px; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 700; color: #1a0d02; background: var(--amber); }
+      .mr b { display: block; font-size: 32px; font-weight: 700; letter-spacing: 0.06em; }
+      .mr span { display: block; margin-top: 6px; font-size: 21px; letter-spacing: 0.08em; color: var(--muted); }
+
+      .s11-pre { position: absolute; left: 0; right: 0; top: 300px; text-align: center; font-size: 22px; letter-spacing: 0.4em; color: var(--dim); }
+      .s11-title { position: absolute; left: 160px; right: 160px; top: 370px; text-align: center; font-family: "Noto Serif SC", serif; font-weight: 900; font-size: 70px; line-height: 1.45; }
+      .s11-title span { display: inline-block; }
+      .s11-title span.em { color: var(--amber); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="{{TOTAL}}" data-width="1920" data-height="1080">
+      <div id="bg" class="clip bg" data-start="0" data-duration="{{TOTAL}}" data-track-index="0">
+        <div class="wash"></div>
+        <div class="grid"></div>
+        <div id="bokeh"></div>
+        <div class="vignette"></div>
+        <div class="grain"></div>
+        <div class="capband"></div>
+      </div>
+
+      <svg width="0" height="0" style="position: absolute">
+        <defs>
+          <linearGradient id="g-lens" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f2ee" /><stop offset="0.5" stop-color="#d9d6cf" /><stop offset="1" stop-color="#a9a59d" /></linearGradient>
+          <linearGradient id="g-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2c32" /><stop offset="1" stop-color="#121317" /></linearGradient>
+          <g id="rig">
+            <rect x="0" y="20" width="160" height="150" rx="10" fill="url(#g-body)" stroke="rgba(243,240,234,0.45)" stroke-width="2" />
+            <rect x="20" y="0" width="100" height="24" rx="4" fill="#1d1f25" stroke="rgba(243,240,234,0.35)" />
+            <text x="18" y="160" font-family="JetBrains Mono" font-size="14" fill="#ff8a2a" letter-spacing="3">FX3</text>
+            <rect x="160" y="40" width="40" height="110" fill="#1a1b20" stroke="rgba(243,240,234,0.35)" />
+            <rect class="rig-tc" x="200" y="44" width="0" height="102" fill="#2b2d33" stroke="#ff8a2a" stroke-width="2" />
+            <g class="rig-lens">
+              <rect x="200" y="36" width="560" height="118" rx="8" fill="url(#g-lens)" stroke="rgba(243,240,234,0.7)" stroke-width="2" />
+              <rect x="560" y="28" width="200" height="134" rx="8" fill="url(#g-lens)" stroke="rgba(243,240,234,0.7)" stroke-width="2" />
+              <rect x="300" y="36" width="70" height="118" fill="rgba(30,30,34,0.85)" />
+              <rect x="440" y="36" width="40" height="118" fill="rgba(30,30,34,0.6)" />
+              <text x="590" y="102" font-family="JetBrains Mono" font-size="18" font-weight="700" fill="#9a2a18" letter-spacing="2">G MASTER</text>
+              <text x="590" y="124" font-family="JetBrains Mono" font-size="14" fill="#3a3a3f">600 F6.3 OSS</text>
+              <path d="M360,154 L380,190 L440,190 L460,154 Z" fill="#2a2c32" stroke="rgba(243,240,234,0.4)" />
+            </g>
+          </g>
+          <path id="bird" d="M0,0 C-14,-16 -36,-20 -60,-8 C-40,-10 -24,-2 -12,8 L0,6 L12,8 C24,-2 40,-10 60,-8 C36,-20 14,-16 0,0 Z" />
+        </defs>
+      </svg>
+
+      <!-- s01 hook -->
+      <section id="s01" class="clip scene" data-start="{{s01.start}}" data-duration="{{s01.dur}}" data-track-index="1">
+        <div class="inner">
+          <div class="s01-text">
+            <div class="kicker mono">HOOK · 增距镜陷阱</div>
+            <div class="s01-fl"><span id="s01-num">0</span><small>mm</small></div>
+            <div class="s01-tc mono">+ 2× 增距镜 · F13</div>
+            <div class="s01-cdaf">对焦退回<em>反差检测</em></div>
+            <div class="s01-worse">比不装还难拍</div>
+          </div>
+          <svg class="full" viewBox="0 0 1920 1080">
+            <g class="s01-rig" data-rig="900,250"></g>
+            <g class="s01-graph">
+              <rect x="960" y="560" width="810" height="250" fill="#101215" stroke="rgba(243,240,234,0.25)" />
+              <text x="980" y="590" font-family="JetBrains Mono" font-size="15" fill="rgba(236,231,222,0.75)" letter-spacing="2">对焦位置 · 时间</text>
+              <line x1="990" y1="700" x2="1750" y2="700" stroke="rgba(243,240,234,0.25)" stroke-dasharray="6 6" />
+              <text x="1750" y="692" text-anchor="end" font-family="JetBrains Mono" font-size="13" fill="rgba(236,231,222,0.6)">目标</text>
+              <path id="s01-pd" d="M990,780 C1080,780 1120,700 1200,700 L1750,700" fill="none" stroke="#3dcfb0" stroke-width="4" />
+              <text class="s01-pdl" x="1210" y="680" font-family="JetBrains Mono" font-size="16" font-weight="700" fill="#3dcfb0">PDAF · 一步到位</text>
+              <path id="s01-cd" fill="none" stroke="#ff6a5f" stroke-width="4" />
+              <text class="s01-cdl" x="1450" y="790" font-family="JetBrains Mono" font-size="16" font-weight="700" fill="#ff6a5f">CDAF · 来回拉风箱</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- s02 lens + walls -->
+      <section id="s02" class="clip scene" data-start="{{s02.start}}" data-duration="{{s02.dur}}" data-track-index="1">
+        <div class="inner">
+          <div class="head"><div class="kicker mono">663 · FE 600mm F6.3 GM OSS</div><div class="h2">能手持的 600，和<em>三道墙</em></div></div>
+          <svg class="full" viewBox="0 0 1920 1080">
+            <g class="s02-rig" data-rig="130,320"></g>
+            <g class="s02-w1">
+              <text x="160" y="620" font-family="JetBrains Mono" font-size="16" fill="rgba(236,231,222,0.7)" letter-spacing="2">LENS</text>
+              <text id="s02-g" x="160" y="680" font-family="JetBrains Mono" font-size="60" font-weight="700" fill="#f3f0ea">0 g</text>
+            </g>
+            <g class="s02-w2">
+              <text x="470" y="620" font-family="JetBrains Mono" font-size="16" fill="rgba(236,231,222,0.7)" letter-spacing="2">+ FX3 715 g</text>
+              <text id="s02-kg" x="470" y="680" font-family="JetBrains Mono" font-size="60" font-weight="700" fill="#ff8a2a">1.71 kg</text>
+              <text x="470" y="718" font-family="Noto Sans SC" font-size="20" fill="rgba(236,231,222,0.8)">比 200-600 G 一支镜头还轻</text>
+            </g>
+            <g class="s02-arrow">
+              <line x1="960" y1="560" x2="1740" y2="560" stroke="#ff8a2a" stroke-width="4" />
+              <path d="M1760,560 l-26,-14 v28 Z" fill="#ff8a2a" />
+              <text x="980" y="530" font-family="Noto Sans SC" font-size="26" font-weight="700" fill="#ffb566">想办法更远 →</text>
+            </g>
+            <g class="s02-wall1"><rect x="1100" y="380" width="44" height="340" fill="#3a2a22" stroke="#ff8a2a" stroke-width="2" /><text x="1122" y="760" text-anchor="middle" font-family="Noto Sans SC" font-size="22" font-weight="700" fill="#ff8a2a">像素</text></g>
+            <g class="s02-wall2"><rect x="1300" y="380" width="44" height="340" fill="#3a2422" stroke="#ff6a5f" stroke-width="2" /><text x="1322" y="760" text-anchor="middle" font-family="Noto Sans SC" font-size="22" font-weight="700" fill="#ff6a5f">对焦</text></g>
+            <g class="s02-wall3"><rect x="1500" y="380" width="44" height="340" fill="#1e2a33" stroke="#7cd3ff" stroke-width="2" /><text x="1522" y="760" text-anchor="middle" font-family="Noto Sans SC" font-size="22" font-weight="700" fill="#7cd3ff">防抖</text></g>
+            <g class="s02-wall4"><rect x="1680" y="380" width="44" height="340" fill="none" stroke="rgba(243,240,234,0.4)" stroke-width="2" stroke-dasharray="6 6" /><text x="1702" y="760" text-anchor="middle" font-family="JetBrains Mono" font-size="22" font-weight="700" fill="rgba(236,231,222,0.7)">?</text></g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- s03 pixels -->
+      <section id="s03" class="clip scene" data-start="{{s03.start}}" data-duration="{{s03.dur}}" data-track-index="1">
+        <div class="inner">
+          <div class="head"><div class="kicker mono">WALL 1 · 像素</div><div class="h2">一千万像素，<em>刚好够 4K</em></div></div>
+          <svg class="full" viewBox="0 0 1920 1080">
+            <g class="s03-sensor">
+              <rect x="150" y="320" width="760" height="428" fill="#11141a" stroke="rgba(243,240,234,0.5)" stroke-width="2" />
+              <g id="s03-grid"></g>
+              <text x="166" y="346" font-family="JetBrains Mono" font-size="15" fill="rgba(236,231,222,0.85)" letter-spacing="2">视频 ≈ 10.2MP · 3840 × 2160</text>
+            </g>
+            <g class="s03-crop">
+              <rect x="277" y="391" width="507" height="285" fill="rgba(255,106,95,0.08)" stroke="#ff6a5f" stroke-width="3" stroke-dasharray="10 6" />
+              <text x="292" y="418" font-family="JetBrains Mono" font-size="16" font-weight="700" fill="#ff6a5f">SUPER 35 · 4K ✗</text>
+            </g>
+            <g class="s03-fhd"><rect x="560" y="636" width="214" height="32" fill="rgba(6,7,8,0.8)" /><text x="572" y="658" font-family="JetBrains Mono" font-size="16" font-weight="700" fill="#ffb566">APS-C → 1920×1080</text></g>
+            <g class="s03-pa">
+              <rect x="990" y="320" width="370" height="370" fill="#0e1014" stroke="rgba(61,207,176,0.7)" stroke-width="2" />
+              <g id="s03-fine"></g>
+              <rect x="1000" y="330" width="150" height="30" fill="rgba(6,7,8,0.8)" /><text x="1010" y="351" font-family="JetBrains Mono" font-size="15" font-weight="700" fill="#3dcfb0">原生 4K</text>
+            </g>
+            <g class="s03-pb">
+              <rect x="1400" y="320" width="370" height="370" fill="#0e1014" stroke="rgba(255,106,95,0.7)" stroke-width="2" />
+              <g id="s03-coarse"></g>
+              <rect x="1410" y="330" width="210" height="30" fill="rgba(6,7,8,0.8)" /><text x="1420" y="351" font-family="JetBrains Mono" font-size="15" font-weight="700" fill="#ff6a5f">CIZ 1.5× · 插值</text>
+            </g>
+            <g class="s03-meter">
+              <text x="990" y="738" font-family="Noto Sans SC" font-size="20" fill="rgba(236,231,222,0.85)">真实细节</text>
+              <rect x="1100" y="722" width="670" height="18" fill="rgba(243,240,234,0.12)" />
+              <rect class="s03-bar" x="1100" y="722" width="670" height="18" fill="#3dcfb0" />
+              <text id="s03-pct" x="1770" y="772" text-anchor="end" font-family="JetBrains Mono" font-size="24" font-weight="700" fill="#f3f0ea">100%</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- s04 teleconverters -->
+      <section id="s04" class="clip scene" data-start="{{s04.start}}" data-duration="{{s04.dur}}" data-track-index="1">
+        <div class="inner">
+          <div class="head"><div class="kicker mono">WALL 2 · 对焦</div><div class="h2">1.4× 还是 2×，<em>对焦说了算</em></div></div>
+          <svg class="full" viewBox="0 0 1920 1080">
+            <g class="s04-r1">
+              <rect x="150" y="300" width="1620" height="220" fill="rgba(14,15,18,0.55)" stroke="rgba(243,240,234,0.16)" />
+              <rect class="s04-r1hl" x="150" y="300" width="1620" height="220" fill="none" stroke="#3dcfb0" stroke-width="3" />
+              <text x="180" y="350" font-family="JetBrains Mono" font-size="34" font-weight="700" fill="#f3f0ea">1.4× TC</text>
+              <text x="180" y="402" font-family="JetBrains Mono" font-size="44" font-weight="700" fill="#3dcfb0">840mm F9</text>
+              <rect x="180" y="430" width="250" height="40" fill="rgba(61,207,176,0.16)" stroke="#3dcfb0" /><text x="305" y="457" text-anchor="middle" font-family="Noto Sans SC" font-size="19" font-weight="700" fill="#3dcfb0">完全兼容 · 相位对焦</text>
+              <rect x="560" y="320" width="330" height="180" fill="#1a2028" />
+              <use href="#bird" x="725" y="410" fill="#e8e2d6" />
+              <rect class="s04-af1" x="670" y="375" width="110" height="70" fill="none" stroke="#3dcfb0" stroke-width="3" />
+              <rect x="990" y="320" width="760" height="180" fill="#101215" />
+              <line x1="1010" y1="390" x2="1730" y2="390" stroke="rgba(243,240,234,0.25)" stroke-dasharray="6 6" />
+              <path id="s04-p1" d="M1010,470 C1090,470 1120,390 1200,390 L1730,390" fill="none" stroke="#3dcfb0" stroke-width="4" />
+            </g>
+            <g class="s04-r2">
+              <rect x="150" y="560" width="1620" height="220" fill="rgba(14,15,18,0.55)" stroke="rgba(243,240,234,0.16)" />
+              <text x="180" y="610" font-family="JetBrains Mono" font-size="34" font-weight="700" fill="#f3f0ea">2× TC</text>
+              <text x="180" y="662" font-family="JetBrains Mono" font-size="44" font-weight="700" fill="#ff6a5f">1200mm F13</text>
+              <rect x="180" y="690" width="250" height="40" fill="rgba(255,60,48,0.14)" stroke="#ff6a5f" /><text x="305" y="717" text-anchor="middle" font-family="Noto Sans SC" font-size="19" font-weight="700" fill="#ff6a5f">相位失效 · 反差对焦</text>
+              <rect x="560" y="580" width="330" height="180" fill="#1a2028" />
+              <g class="s04-b2s"><use href="#bird" x="725" y="670" fill="#e8e2d6" transform="translate(725,670) scale(1.45) translate(-725,-670)" /></g>
+              <g class="s04-b2b" opacity="0.5"><use href="#bird" x="725" y="670" fill="#8b8f98" stroke="#8b8f98" stroke-width="10" stroke-linejoin="round" transform="translate(725,670) scale(1.45) translate(-725,-670)" /></g>
+              <rect class="s04-af2" x="650" y="620" width="150" height="100" fill="none" stroke="#ff6a5f" stroke-width="3" />
+              <rect x="990" y="580" width="760" height="180" fill="#101215" />
+              <line x1="1010" y1="650" x2="1730" y2="650" stroke="rgba(243,240,234,0.25)" stroke-dasharray="6 6" />
+              <path id="s04-p2" fill="none" stroke="#ff6a5f" stroke-width="4" />
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- s05 stabilization -->
+      <section id="s05" class="clip scene" data-start="{{s05.start}}" data-duration="{{s05.dur}}" data-track-index="1">
+        <div class="inner">
+          <div class="head"><div class="kicker mono">WALL 3 · 防抖</div><div class="h2">200mm 以上，用 <em>Standard</em></div></div>
+          <svg class="full" viewBox="0 0 1920 1080">
+            <g class="s05-list">
+              <rect x="150" y="300" width="560" height="490" fill="rgba(14,15,18,0.55)" stroke="rgba(243,240,234,0.16)" />
+              <text x="174" y="336" font-family="JetBrains Mono" font-size="15" fill="rgba(236,231,222,0.75)" letter-spacing="2">机身 × 镜头 协同防抖 · 663</text>
+              <g id="s05-rows" font-family="JetBrains Mono" font-size="22" font-weight="700"></g>
+              <g class="s05-fx3">
+                <rect x="174" y="712" width="512" height="54" fill="rgba(255,60,48,0.12)" stroke="#ff6a5f" />
+                <text x="196" y="747" font-family="JetBrains Mono" font-size="24" font-weight="700" fill="#ff6a5f">FX3</text>
+                <text x="664" y="747" text-anchor="end" font-family="Noto Sans SC" font-size="20" font-weight="700" fill="#ff6a5f">不在名单</text>
+                <line class="s05-strike" x1="190" y1="739" x2="270" y2="739" stroke="#ff6a5f" stroke-width="4" />
+              </g>
+            </g>
+            <g class="s05-sw">
+              <rect x="780" y="300" width="990" height="200" fill="rgba(14,15,18,0.55)" stroke="rgba(243,240,234,0.16)" />
+              <text x="804" y="336" font-family="JetBrains Mono" font-size="15" fill="rgba(236,231,222,0.75)" letter-spacing="2">机身 STEADYSHOT · 说明书：≥200mm 建议 STANDARD</text>
+              <rect x="810" y="370" width="930" height="90" rx="45" fill="#15171c" stroke="rgba(243,240,234,0.3)" />
+              <rect class="s05-knob" x="814" y="374" width="306" height="82" rx="41" fill="rgba(255,138,42,0.3)" stroke="#ff8a2a" stroke-width="3" />
+              <g font-family="JetBrains Mono" font-size="26" font-weight="700" text-anchor="middle"><text x="967" y="424" fill="#f3f0ea">ACTIVE</text><text x="1275" y="424" fill="#f3f0ea">STANDARD</text><text x="1585" y="424" fill="#f3f0ea">OFF</text></g>
+            </g>
+            <g class="s05-demo">
+              <rect x="780" y="530" width="480" height="260" fill="#101215" stroke="rgba(255,106,95,0.5)" />
+              <text x="800" y="560" font-family="JetBrains Mono" font-size="15" font-weight="700" fill="#ff6a5f">ACTIVE @600mm · 再裁一点</text>
+              <g class="s05-ja">
+                <rect x="830" y="580" width="380" height="190" fill="#1c222c" />
+                <use href="#bird" x="1020" y="670" fill="#e8e2d6" />
+                <line x1="830" y1="730" x2="1210" y2="730" stroke="rgba(124,211,255,0.6)" stroke-width="2" />
+              </g>
+              <rect x="1290" y="530" width="480" height="260" fill="#101215" stroke="rgba(61,207,176,0.6)" />
+              <text x="1310" y="560" font-family="JetBrains Mono" font-size="15" font-weight="700" fill="#3dcfb0">STANDARD + 镜头 OSS</text>
+              <g class="s05-jb">
+                <rect x="1310" y="574" width="440" height="200" fill="#1c222c" />
+                <use href="#bird" x="1530" y="670" fill="#e8e2d6" />
+                <line x1="1310" y1="730" x2="1750" y2="730" stroke="rgba(124,211,255,0.6)" stroke-width="2" />
+              </g>
+              <g class="s05-oss"><rect x="1580" y="740" width="170" height="36" fill="#3dcfb0" /><text x="1665" y="765" text-anchor="middle" font-family="JetBrains Mono" font-size="17" font-weight="700" fill="#06110e">OSS 1·2·3</text></g>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- s06 support -->
+      <section id="s06" class="clip scene" data-start="{{s06.start}}" data-duration="{{s06.dur}}" data-track-index="1">
+        <div class="inner">
+          <div class="head"><div class="kicker mono">SUPPORT · 第三个支点</div><div class="h2">靠支撑压抖动，<em>不靠快门</em></div></div>
+          <svg class="full" viewBox="0 0 1920 1080">
+            <g class="s06-rig" data-rig="420,380"></g>
+            <g class="s06-loupe"><rect x="374" y="420" width="46" height="110" rx="6" fill="#26282e" stroke="#3dcfb0" stroke-width="2" /><text x="300" y="400" font-family="Noto Sans SC" font-size="18" font-weight="700" fill="#3dcfb0">取景放大器</text></g>
+            <g class="s06-p1"><circle cx="360" cy="480" r="22" fill="none" stroke="#ff6a5f" stroke-width="4" /><text x="300" y="566" font-family="Noto Sans SC" font-size="18" font-weight="700" fill="#ff6a5f">无 EVF</text></g>
+            <g class="s06-p1ok"><circle cx="360" cy="480" r="22" fill="rgba(61,207,176,0.25)" stroke="#3dcfb0" stroke-width="4" /></g>
+            <g class="s06-p2"><circle cx="500" cy="580" r="22" fill="rgba(255,138,42,0.25)" stroke="#ff8a2a" stroke-width="4" /><text x="470" y="626" font-family="Noto Sans SC" font-size="18" fill="rgba(236,231,222,0.85)">握把</text></g>
+            <g class="s06-p3"><circle cx="1000" cy="600" r="22" fill="rgba(255,138,42,0.25)" stroke="#ff8a2a" stroke-width="4" /><text x="1032" y="606" font-family="Noto Sans SC" font-size="18" fill="rgba(236,231,222,0.85)">托镜头</text></g>
+            <g class="s06-mono"><line x1="830" y1="572" x2="830" y2="830" stroke="#c9cfdb" stroke-width="10" stroke-linecap="round" /><text x="850" y="800" font-family="Noto Sans SC" font-size="20" font-weight="700" fill="#c9cfdb">独脚架接脚架座</text></g>
+            <g class="s06-cg"><circle cx="0" cy="0" r="16" fill="#ff8a2a" transform="translate(500,520)" /><text x="500" y="498" text-anchor="middle" font-family="JetBrains Mono" font-size="16" font-weight="700" fill="#ff8a2a">CG</text></g>
+            <g class="s06-sh">
+              <rect x="1380" y="300" width="390" height="240" fill="#101215" stroke="rgba(243,240,234,0.25)" />
+              <circle cx="1480" cy="420" r="70" fill="#1a1c22" stroke="rgba(243,240,234,0.4)" stroke-width="2" />
+              <path class="s06-disc" d="M1480,420 L1480,350 A70,70 0 0 1 1480,490 Z" fill="#ff8a2a" />
+              <text x="1570" y="410" font-family="JetBrains Mono" font-size="26" font-weight="700" fill="#f3f0ea">1/50</text>
+              <text x="1570" y="444" font-family="Noto Sans SC" font-size="17" fill="rgba(236,231,222,0.78)">24p · 帧率 × 2</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- s07 tracking -->
+      <section id="s07" class="clip scene" data-start="{{s07.start}}" data-duration="{{s07.dur}}" data-track-index="1">
+        <div class="inner">
+          <div class="head"><div class="kicker mono">AF · 视频里没有鸟眼</div><div class="h2">框住鸟身，<em>手拧接管</em></div></div>
+          <svg class="full" viewBox="0 0 1920 1080">
+            <defs>
+              <linearGradient id="g07-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a7aa3" /><stop offset="1" stop-color="#c9b08a" /></linearGradient>
+              <clipPath id="c07"><rect x="150" y="300" width="900" height="480" /></clipPath>
+            </defs>
+            <g class="s07-frame">
+              <g clip-path="url(#c07)">
+                <rect x="150" y="300" width="900" height="480" fill="url(#g07-sky)" />
+                <path d="M150,720 L300,690 L460,710 L620,680 L800,705 L1050,690 L1050,780 L150,780 Z" fill="#2d3a2c" />
+                <g class="s07-bird"><g class="s07-flap"><use href="#bird" x="0" y="0" fill="#1b1d22" transform="translate(300,520) scale(1.6)" /></g></g>
+                <rect class="s07-box" x="230" y="476" width="140" height="80" fill="none" stroke="#3dcfb0" stroke-width="3" />
+              </g>
+              <rect x="150" y="300" width="900" height="480" fill="none" stroke="rgba(243,240,234,0.4)" stroke-width="2" />
+              <g class="s07-trk"><rect x="166" y="314" width="180" height="30" fill="rgba(6,7,8,0.78)" /><text x="178" y="335" font-family="JetBrains Mono" font-size="15" font-weight="700" fill="#3dcfb0">TRACKING · 鸟身</text></g>
+              <g class="s07-eye"><rect x="820" y="314" width="214" height="30" fill="rgba(6,7,8,0.78)" /><text x="832" y="335" font-family="JetBrains Mono" font-size="15" font-weight="700" fill="#ff6a5f">动物眼 AF · 视频 ✗</text></g>
+            </g>
+            <g class="s07-as">
+              <rect x="1110" y="300" width="660" height="230" fill="#101215" stroke="rgba(255,168,92,0.55)" />
+              <text x="1130" y="330" font-family="JetBrains Mono" font-size="15" fill="#ff8a2a" letter-spacing="2">AF 辅助 · AF ASSIST</text>
+              <g class="s07-ring"><g id="s07-ridges"></g></g>
+              <circle cx="1270" cy="430" r="40" fill="#15171c" stroke="rgba(255,168,92,0.7)" stroke-width="2" />
+              <g class="s07-mf" data-layout-allow-overlap=""><text x="1270" y="438" text-anchor="middle" font-family="JetBrains Mono" font-size="22" font-weight="700" fill="#ffb566">MF</text></g>
+              <g class="s07-af" data-layout-allow-overlap=""><text x="1270" y="438" text-anchor="middle" font-family="JetBrains Mono" font-size="22" font-weight="700" fill="#3dcfb0">AF</text></g>
+              <text x="1390" y="414" font-family="Noto Sans SC" font-size="20" fill="rgba(236,231,222,0.85)">鸟回来 → 手拧对焦环</text>
+              <text x="1390" y="452" font-family="Noto Sans SC" font-size="20" fill="rgba(236,231,222,0.85)">松手 → 交回自动追踪</text>
+            </g>
+            <g class="s07-br">
+              <rect x="1110" y="560" width="660" height="220" fill="#101215" stroke="rgba(124,211,255,0.55)" />
+              <text x="1130" y="590" font-family="JetBrains Mono" font-size="15" fill="#7cd3ff" letter-spacing="2">呼吸补偿 · FX3 × 663 可用</text>
+              <g class="s07-breathe"><rect x="1250" y="610" width="380" height="150" fill="#1a1e27" stroke="rgba(243,240,234,0.5)" stroke-width="2" /><use href="#bird" x="1440" y="690" fill="#e8e2d6" /></g>
+              <g class="s07-off"><rect x="1680" y="572" width="74" height="28" fill="rgba(255,60,48,0.2)" stroke="#ff6a5f" /><text x="1717" y="592" text-anchor="middle" font-family="JetBrains Mono" font-size="15" font-weight="700" fill="#ff6a5f">OFF</text></g>
+              <g class="s07-on"><rect x="1680" y="572" width="74" height="28" fill="rgba(61,207,176,0.2)" stroke="#3dcfb0" /><text x="1717" y="592" text-anchor="middle" font-family="JetBrains Mono" font-size="15" font-weight="700" fill="#3dcfb0">ON</text></g>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- s08 aperture -->
+      <section id="s08" class="clip scene" data-start="{{s08.start}}" data-duration="{{s08.dur}}" data-track-index="1">
+        <div class="inner">
+          <div class="head"><div class="kicker mono">LIGHT · 入瞳与黄昏</div><div class="h2">F6.3 不暗，<em>黄昏才暗</em></div></div>
+          <svg class="full" viewBox="0 0 1920 1080">
+            <g class="s08-pp">
+              <rect x="150" y="300" width="760" height="490" fill="rgba(14,15,18,0.55)" stroke="rgba(243,240,234,0.16)" />
+              <circle class="s08-c1" cx="420" cy="560" r="190" fill="rgba(255,138,42,0.16)" stroke="#ff8a2a" stroke-width="3" />
+              <line class="s08-d1" x1="230" y1="560" x2="610" y2="560" stroke="#ff8a2a" stroke-width="2" stroke-dasharray="6 5" />
+              <text id="s08-n1" x="420" y="548" text-anchor="middle" font-family="JetBrains Mono" font-size="40" font-weight="700" fill="#ff8a2a">0 mm</text>
+              <text x="420" y="600" text-anchor="middle" font-family="JetBrains Mono" font-size="18" fill="rgba(236,231,222,0.8)">600 ÷ 6.3</text>
+              <circle class="s08-c2" cx="760" cy="572" r="178" fill="rgba(124,211,255,0.12)" stroke="#7cd3ff" stroke-width="3" />
+              <text class="s08-t2" x="420" y="778" text-anchor="middle" font-family="JetBrains Mono" font-size="22" font-weight="700" fill="#7cd3ff">400 ÷ 4.5 = 88.9 mm</text>
+            </g>
+            <g class="s08-dusk">
+              <rect x="960" y="300" width="810" height="230" fill="#141820" stroke="rgba(243,240,234,0.2)" />
+              <rect class="s08-dark" x="960" y="300" width="810" height="230" fill="#000" />
+              <path d="M960,530 L960,440 L1010,380 L1050,450 L1100,360 L1160,450 L1220,390 L1280,460 L1340,370 L1400,450 L1470,380 L1540,455 L1600,390 L1660,450 L1720,385 L1770,440 L1770,530 Z" fill="#0b0f0c" />
+              <text x="980" y="330" font-family="JetBrains Mono" font-size="15" fill="rgba(236,231,222,0.85)" letter-spacing="2">黄昏 · 林下</text>
+            </g>
+            <g class="s08-nA">
+              <rect x="960" y="560" width="390" height="230" fill="#3a3d44" stroke="rgba(255,106,95,0.7)" />
+              <g id="s08-noiseA"></g>
+              <text x="976" y="586" font-family="JetBrains Mono" font-size="15" font-weight="700" fill="#ffffff">800 + 硬拉增益</text>
+            </g>
+            <g class="s08-nB">
+              <rect x="1380" y="560" width="390" height="230" fill="#3a3d44" stroke="rgba(124,211,255,0.8)" />
+              <g id="s08-noiseB"></g>
+              <text x="1396" y="586" font-family="JetBrains Mono" font-size="15" font-weight="700" fill="#ffffff">CINE EI · BASE 12800</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- s09 air + macro -->
+      <section id="s09" class="clip scene" data-start="{{s09.start}}" data-duration="{{s09.dur}}" data-track-index="1">
+        <div class="inner">
+          <div class="head"><div class="kicker mono">WALL 4 · 空气</div><div class="h2">远处怕热浪，近处<em>压成奶油</em></div></div>
+          <svg class="full" viewBox="0 0 1920 1080">
+            <defs>
+              <linearGradient id="g09-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fb0cf" /><stop offset="1" stop-color="#e5d2b0" /></linearGradient>
+              <g id="s09-scene">
+                <rect x="150" y="300" width="780" height="460" fill="url(#g09-sky)" />
+                <path d="M150,640 L930,640 L930,760 L150,760 Z" fill="#7b6a52" />
+                <rect x="520" y="540" width="14" height="100" fill="#3b3a38" />
+                <rect x="490" y="530" width="74" height="14" fill="#3b3a38" />
+                <use href="#bird" x="0" y="0" fill="#2a2a2e" transform="translate(527,522) scale(0.8)" />
+                <path d="M150,600 L260,590 L380,604 L700,592 L930,600 L930,640 L150,640 Z" fill="#9aa78a" />
+              </g>
+              <clipPath id="c09-all"><rect x="150" y="300" width="780" height="460" /></clipPath>
+              <clipPath id="c09-mac"><rect x="990" y="300" width="780" height="460" /></clipPath>
+            </defs>
+            <g class="s09-far">
+              <g clip-path="url(#c09-all)" id="s09-strips"></g>
+              <rect x="150" y="300" width="780" height="460" fill="none" stroke="rgba(243,240,234,0.45)" stroke-width="2" />
+              <g class="s09-noon"><rect x="166" y="314" width="250" height="30" fill="rgba(6,7,8,0.78)" /><text x="178" y="335" font-family="JetBrains Mono" font-size="15" font-weight="700" fill="#ff6a5f">正午 · 100m · 热浪扭曲</text></g>
+              <g class="s09-morn"><rect x="166" y="314" width="250" height="30" fill="rgba(6,7,8,0.78)" /><text x="178" y="335" font-family="JetBrains Mono" font-size="15" font-weight="700" fill="#3dcfb0">清晨 · 空气稳定</text></g>
+            </g>
+            <g class="s09-mac">
+              <rect x="990" y="300" width="780" height="460" fill="#1f2a1f" stroke="rgba(243,240,234,0.3)" stroke-width="2" />
+              <g clip-path="url(#c09-mac)"><g id="s09-bokeh"></g></g>
+              <g class="s09-bf">
+                <path d="M1380,530 C1300,420 1200,430 1210,520 C1220,580 1310,580 1380,540 Z" fill="#ff8a2a" stroke="#3a1d0e" stroke-width="3" />
+                <path d="M1380,530 C1460,420 1560,430 1550,520 C1540,580 1450,580 1380,540 Z" fill="#ff8a2a" stroke="#3a1d0e" stroke-width="3" />
+                <path d="M1380,545 C1330,600 1260,640 1290,670 C1320,690 1360,630 1380,560 Z" fill="#ffb566" stroke="#3a1d0e" stroke-width="3" />
+                <path d="M1380,545 C1430,600 1500,640 1470,670 C1440,690 1400,630 1380,560 Z" fill="#ffb566" stroke="#3a1d0e" stroke-width="3" />
+                <rect x="1374" y="500" width="12" height="120" rx="6" fill="#2a1a10" />
+              </g>
+              <rect x="1006" y="314" width="250" height="30" fill="rgba(6,7,8,0.78)" />
+              <text x="1018" y="335" font-family="JetBrains Mono" font-size="15" font-weight="700" fill="#ffb566">MFD 2.5 m · 0.25×</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- s10 memory -->
+      <section id="s10" class="clip scene" data-start="{{s10.start}}" data-duration="{{s10.dur}}" data-track-index="1">
+        <div class="inner">
+          <div class="head"><div class="kicker mono">MEMORY · 三个档位</div><div class="h2">按 MODE，选 <em>MR</em></div></div>
+          <svg class="full" viewBox="0 0 1920 1080">
+            <g class="s10-fov">
+              <rect x="150" y="300" width="640" height="490" fill="rgba(14,15,18,0.55)" stroke="rgba(243,240,234,0.16)" />
+              <text x="174" y="336" font-family="JetBrains Mono" font-size="15" fill="rgba(236,231,222,0.75)" letter-spacing="2">等效焦距</text>
+              <rect x="210" y="380" width="520" height="292" fill="#1c222c" stroke="rgba(243,240,234,0.4)" />
+              <use href="#bird" x="0" y="0" fill="#e8e2d6" transform="translate(470,526) scale(1)" class="s10-bird" />
+              <rect class="s10-cropbox" x="210" y="380" width="520" height="292" fill="none" stroke="#ff8a2a" stroke-width="3" />
+              <text id="s10-fl" x="470" y="740" text-anchor="middle" font-family="JetBrains Mono" font-size="48" font-weight="700" fill="#ff8a2a">600 mm</text>
+            </g>
+          </svg>
+          <div class="mr s10-c1" style="top: 300px"><div class="no mono">MR1</div><div><b>远景</b><span>4K 24p · 1.4× 增距 · 防抖 Standard</span></div></div>
+          <div class="mr s10-c2" style="top: 475px"><div class="no mono">MR2</div><div><b>黄昏</b><span>Cine EI · Base 12800</span></div></div>
+          <div class="mr s10-c3" style="top: 650px"><div class="no mono">MR3</div><div><b>慢动作</b><span>4K 120p · 1.1× 裁切 · ≈660mm</span></div></div>
+        </div>
+      </section>
+
+      <!-- s11 closing -->
+      <section id="s11" class="clip scene" data-start="{{s11.start}}" data-duration="{{s11.dur}}" data-track-index="1">
+        <div class="inner">
+          <svg class="full" viewBox="0 0 1920 1080">
+            <g id="s11-ring"><circle cx="960" cy="480" r="380" fill="none" stroke="rgba(243,240,234,0.14)" stroke-width="1.5" /><g id="s11-ticks"></g></g>
+            <path d="M960,88 l-12,-20 h24 Z" fill="#ff8a2a" />
+            <g class="s11-mm"><text x="960" y="62" text-anchor="middle" font-family="JetBrains Mono" font-size="20" font-weight="700" fill="#ff8a2a" letter-spacing="6">600mm</text></g>
+          </svg>
+          <div class="s11-pre mono">CLOSING</div>
+          <div class="s11-title" id="s11-title"></div>
+        </div>
+      </section>
+
+      <div id="hud" class="clip hud" data-start="0" data-duration="{{TOTAL}}" data-track-index="2">
+        <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+        <div class="hud-tl mono"><b>ILME-FX3</b><br /><span>× FE 600 F6.3 GM</span></div>
+        <div class="hud-tr mono"><b id="hud-no">01</b><br /><span class="cn" id="hud-name">增距镜陷阱</span></div>
+        <div class="hud-bl mono"><span class="dot"></span><em>REC</em>TC <b id="hud-tc">00:00:00:00</b></div>
+        <div class="hud-br"><i id="hud-fill"></i></div>
+        <div id="scan"></div>
+        <div id="blackout"></div>
+      </div>
+
+      <!--@CAPTIONS@-->
+
+      <!--@AUDIO@-->
+    </div>
+
+    <script>
+      /*@TIMING@*/
+      const TOTAL = Number(document.getElementById("root").dataset.duration);
+      const SCENES = ["s01", "s02", "s03", "s04", "s05", "s06", "s07", "s08", "s09", "s10", "s11"];
+      const CHAPTERS = ["增距镜陷阱", "三道墙", "像素", "对焦", "防抖", "支撑", "追踪", "进光", "空气", "记忆档", "尾声"];
+      const tl = gsap.timeline({ paused: true });
+      const C = (s, k) => T[s].cues[k];
+      const NS = "http://www.w3.org/2000/svg";
+      const $ = (sel) => document.querySelector(sel);
+      let seed = 20261205;
+      const rand = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+      function svg(tag, attrs, parent) {
+        const el = document.createElementNS(NS, tag);
+        for (const k in attrs) el.setAttribute(k, attrs[k]);
+        if (parent) parent.appendChild(el);
+        return el;
+      }
+      function reveal(sel, at, from, opts) {
+        tl.fromTo(sel, Object.assign({ opacity: 0 }, from || { y: 26 }), Object.assign({ opacity: 1, x: 0, y: 0, scale: 1, duration: 0.7, ease: "power3.out" }, opts || {}), at);
+      }
+      function show(sel, at, dur) { tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: dur || 0.4, ease: "power2.out" }, at); }
+      function hide(sel, at, dur) { tl.to(sel, { opacity: 0, duration: dur || 0.3, ease: "power2.in" }, at); }
+      function draw(el, at, dur, ease) {
+        const node = typeof el === "string" ? $(el) : el;
+        const len = node.getTotalLength();
+        node.style.strokeDasharray = `${len} ${len}`;
+        tl.fromTo(node, { strokeDashoffset: len }, { strokeDashoffset: 0, duration: dur, ease: ease || "power2.inOut" }, at);
+      }
+      function spin(sel, origin, at, dur, turns) {
+        tl.fromTo(sel, { rotation: 0, svgOrigin: origin }, { rotation: 360 * turns, svgOrigin: origin, duration: dur, ease: "none" }, at);
+      }
+      function counter(at, dur, fn, ease) {
+        const o = { v: 0 };
+        tl.fromTo(o, { v: 0 }, { v: 1, duration: dur, ease: ease || "none", onUpdate: () => fn(o.v) }, at);
+      }
+      function scene(id) {
+        tl.fromTo(`#${id} .inner`, { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, T[id].start);
+        if (id !== "s11") tl.to(`#${id} .inner`, { opacity: 0, duration: 0.45, ease: "power2.in" }, T[id].end - 0.45);
+      }
+      function head(id) {
+        reveal(`#${id} .head .kicker`, T[id].start + 0.15, { x: -20 });
+        reveal(`#${id} .head .h2`, T[id].start + 0.3, { y: 24 });
+      }
+      function hunt(x0, x1, y, amp, n) {
+        let d = `M${x0},${y + amp}`;
+        const w = (x1 - x0) / n;
+        for (let i = 0; i < n; i++) {
+          const a = amp * Math.pow(0.86, i) * (i % 2 ? 1 : -1);
+          d += ` Q${(x0 + w * (i + 0.5)).toFixed(1)},${(y + a * 1.9).toFixed(1)} ${(x0 + w * (i + 1)).toFixed(1)},${(y + (i % 2 ? -a : a) * 0.2).toFixed(1)}`;
+        }
+        return d;
+      }
+      function noise(sel, x0, y0, w, h, n, op) {
+        const g = $(sel);
+        for (let i = 0; i < n; i++) svg("rect", { x: (x0 + rand() * (w - 4)).toFixed(1), y: (y0 + 32 + rand() * (h - 36)).toFixed(1), width: 3, height: 3, fill: rand() > 0.5 ? "#ffffff" : rand() > 0.5 ? "#ff8a6a" : "#7cd3ff", opacity: (op * (0.4 + rand() * 0.6)).toFixed(2) }, g);
+      }
+      const p2 = (n) => String(n).padStart(2, "0");
+      document.querySelectorAll("[data-rig]").forEach((host) => {
+        const [x, y] = host.dataset.rig.split(",");
+        const g = svg("g", { transform: `translate(${x},${y})` }, host);
+        Array.from($("#rig").children).forEach((ch) => g.appendChild(ch.cloneNode(true)));
+      });
+      SCENES.forEach(scene);
+
+      // background + HUD
+      {
+        const host = $("#bokeh");
+        const cols = ["255,138,42", "255,181,102", "61,207,176", "255,138,42", "243,240,234"];
+        for (let i = 0; i < 12; i++) {
+          const d = 90 + rand() * 260, c = cols[i % cols.length], a = (0.022 + rand() * 0.03).toFixed(3);
+          const el = document.createElement("div");
+          el.className = "bokeh";
+          el.setAttribute("data-layout-allow-overflow", "");
+          Object.assign(el.style, { left: `${(rand() * 1920 - d / 2).toFixed(0)}px`, top: `${(rand() * 1080 - d / 2).toFixed(0)}px`, width: `${d.toFixed(0)}px`, height: `${d.toFixed(0)}px`,
+            background: `radial-gradient(circle, rgba(${c},${a}) 0 55%, rgba(${c},${(a * 1.8).toFixed(3)}) 66%, rgba(${c},0) 72%)` });
+          host.appendChild(el);
+          tl.fromTo(el, { x: 0, y: 0 }, { x: -140 + rand() * 280, y: -80 + rand() * 160, duration: TOTAL, ease: "sine.inOut" }, 0);
+        }
+        tl.fromTo("#hud-fill", { scaleX: 0 }, { scaleX: 1, duration: TOTAL, ease: "none" }, 0);
+        const tcEl = $("#hud-tc"), noEl = $("#hud-no"), nameEl = $("#hud-name");
+        counter(0, TOTAL, (k) => {
+          const v = k * TOTAL, m = Math.floor(v / 60), s = Math.floor(v) % 60, f = Math.floor((v % 1) * 24);
+          tcEl.textContent = `00:${p2(m)}:${p2(s)}:${p2(f)}`;
+          let idx = 0;
+          SCENES.forEach((sid, i) => { if (v >= T[sid].start - 0.01) idx = i; });
+          noEl.textContent = p2(idx + 1);
+          nameEl.textContent = CHAPTERS[idx];
+        });
+        SCENES.slice(1).forEach((sid) => {
+          const t0 = T[sid].start - 0.25;
+          tl.fromTo("#scan", { y: -10, opacity: 0 }, { y: 1090, opacity: 1, duration: 0.9, ease: "power2.inOut", immediateRender: false }, t0);
+          tl.to("#scan", { opacity: 0, duration: 0.2 }, t0 + 0.7);
+        });
+        tl.fromTo("#blackout", { opacity: 0 }, { opacity: 1, duration: 1.2, ease: "power1.in" }, TOTAL - 1.3);
+      }
+
+      // s01
+      {
+        const s = T.s01.start;
+        reveal("#s01 .kicker", s + 0.1, { x: -20 });
+        reveal("#s01 .s01-fl", s + 0.15, { y: 20 }, { duration: 0.5 });
+        const num = $("#s01-num");
+        counter(s + 0.2, C("s01", "f600") - s - 0.1, (k) => { num.textContent = String(Math.round(k * 600)); }, "power3.out");
+        reveal("#s01 .s01-rig", s, { x: 320 }, { duration: 1.1 });
+        tl.fromTo("#s01 .s01-rig .rig-tc", { attr: { width: 0 } }, { attr: { width: 70 }, duration: 0.6, ease: "power3.inOut" }, C("s01", "f1200") - 0.9);
+        tl.fromTo("#s01 .s01-rig .rig-lens", { x: 0 }, { x: 70, duration: 0.6, ease: "power3.inOut" }, C("s01", "f1200") - 0.9);
+        reveal("#s01 .s01-tc", C("s01", "f1200") - 0.8, { x: -20 });
+        counter(C("s01", "f1200") - 0.6, 1.0, (k) => { num.textContent = String(Math.round(600 + k * 600)); }, "power2.inOut");
+        tl.to("#s01 .s01-fl", { color: "#ff8a2a", duration: 0.4 }, C("s01", "f1200"));
+        reveal("#s01 .s01-graph", C("s01", "f1200") + 0.6, { y: 20 });
+        tl.set(["#s01 .s01-pdl", "#s01 .s01-cdl"], { opacity: 0 }, s);
+        draw("#s01-pd", C("s01", "f1200") + 1.0, 1.4);
+        show("#s01 .s01-pdl", C("s01", "f1200") + 2.0);
+        $("#s01-cd").setAttribute("d", hunt(990, 1750, 700, 50, 9));
+        reveal("#s01 .s01-cdaf", C("s01", "cdaf") - 0.5, { y: 24 });
+        tl.to(["#s01-pd", "#s01 .s01-pdl"], { opacity: 0.25, duration: 0.4 }, C("s01", "cdaf") - 0.3);
+        draw("#s01-cd", C("s01", "cdaf") - 0.3, 2.4, "none");
+        show("#s01 .s01-cdl", C("s01", "cdaf") + 0.8);
+        reveal("#s01 .s01-worse", C("s01", "worse") - 0.1, { y: 14 }, { ease: "back.out(2)" });
+      }
+
+      // s02
+      {
+        const s = T.s02.start;
+        head("s02");
+        reveal("#s02 .s02-rig", s + 0.6, { x: -60 }, { duration: 1.0 });
+        reveal("#s02 .s02-w1", C("s02", "weight") - 0.6, { y: 16 });
+        const g = $("#s02-g");
+        counter(C("s02", "weight") - 0.5, 1.2, (k) => { g.textContent = `${Math.round(k * 995)} g`; }, "power2.out");
+        reveal("#s02 .s02-w2", C("s02", "kit") - 0.3, { y: 16 });
+        const kg = $("#s02-kg");
+        counter(C("s02", "kit") - 0.2, 1.0, (k) => { kg.textContent = `${(0.995 + k * 0.715).toFixed(2)} kg`; }, "power2.out");
+        reveal("#s02 .s02-arrow", C("s02", "farther") - 0.3, { x: -60 }, { duration: 0.9 });
+        ["#s02 .s02-wall1", "#s02 .s02-wall2", "#s02 .s02-wall3"].forEach((sel, i) => reveal(sel, C("s02", "walls") - 0.2 + i * 0.35, { y: -260 }, { duration: 0.6, ease: "bounce.out" }));
+        reveal("#s02 .s02-wall4", C("s02", "walls") + 1.4, {}, { duration: 0.6 });
+        tl.to("#s02 .s02-wall4", { opacity: 0.35, duration: 0.5, yoyo: true, repeat: 3 }, C("s02", "walls") + 2.0);
+      }
+
+      // s03
+      {
+        const s = T.s03.start;
+        head("s03");
+        const gr = $("#s03-grid");
+        for (let i = 1; i < 48; i++) svg("line", { x1: 150 + i * (760 / 48), y1: 320, x2: 150 + i * (760 / 48), y2: 748, stroke: "rgba(124,211,255,0.16)", "stroke-width": 1 }, gr);
+        for (let j = 1; j < 27; j++) svg("line", { x1: 150, y1: 320 + j * (428 / 27), x2: 910, y2: 320 + j * (428 / 27), stroke: "rgba(124,211,255,0.16)", "stroke-width": 1 }, gr);
+        const tex = (u, v) => {
+          const dx = u - 0.5, dy = v - 0.48, r = Math.sqrt(dx * dx + dy * dy);
+          if (r < 0.09) return r < 0.035 ? 0.05 : 0.15;
+          if (r < 0.12) return 0.95;
+          return 0.45 + 0.35 * Math.sin(u * 42 + v * 18) * Math.cos(v * 30 - u * 8);
+        };
+        const pix = (sel, x0, y0, size, n) => {
+          const g = $(sel), cs = size / n;
+          for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+            const L = Math.max(0, Math.min(1, tex((i + 0.5) / n, (j + 0.5) / n)));
+            const r = Math.round(60 + L * 170), gg = Math.round(55 + L * 150), b = Math.round(40 + L * 110);
+            svg("rect", { x: (x0 + i * cs).toFixed(2), y: (y0 + j * cs).toFixed(2), width: (cs + 0.4).toFixed(2), height: (cs + 0.4).toFixed(2), fill: `rgb(${r},${gg},${b})` }, g);
+          }
+        };
+        pix("#s03-fine", 995, 325, 360, 48);
+        pix("#s03-coarse", 1405, 325, 360, 16);
+        reveal("#s03 .s03-sensor", s + 0.6, { x: -24 });
+        tl.fromTo("#s03-grid", { opacity: 0 }, { opacity: 1, duration: 1.2, ease: "none" }, C("s03", "px") - 0.3);
+        reveal("#s03 .s03-crop", C("s03", "nos35") - 0.2, { scale: 1.5, svgOrigin: "530 534" }, { duration: 0.8 });
+        reveal("#s03 .s03-fhd", C("s03", "fhd"), { y: 10 });
+        reveal("#s03 .s03-pa", C("s03", "ciz") - 2.0, { y: 24 });
+        reveal("#s03 .s03-pb", C("s03", "ciz") - 0.4, { y: 24 });
+        tl.fromTo("#s03-coarse", { scale: 0.667, svgOrigin: "1585 505" }, { scale: 1, svgOrigin: "1585 505", duration: 1.2, ease: "power3.out", immediateRender: false }, C("s03", "ciz") - 0.2);
+        reveal("#s03 .s03-meter", C("s03", "cost") - 1.0, { y: 14 });
+        tl.fromTo("#s03 .s03-bar", { scaleX: 1, svgOrigin: "1100 731" }, { scaleX: 0.44, svgOrigin: "1100 731", duration: 1.6, ease: "power2.inOut", immediateRender: false }, C("s03", "cost") - 0.4);
+        tl.to("#s03 .s03-bar", { fill: "#ff6a5f", duration: 1.6 }, C("s03", "cost") - 0.4);
+        const pct = $("#s03-pct");
+        counter(C("s03", "cost") - 0.4, 1.6, (k) => { pct.textContent = `${Math.round(100 - k * 56)}%`; }, "power2.inOut");
+      }
+
+      // s04
+      {
+        const s = T.s04.start;
+        head("s04");
+        $("#s04-p2").setAttribute("d", hunt(1010, 1730, 650, 40, 10));
+        tl.set("#s04 .s04-r1hl", { opacity: 0 }, s);
+        tl.set("#s04 .s04-af2", { svgOrigin: "725 670" }, s);
+        reveal("#s04 .s04-r1", C("s04", "tc14") - 0.4, { x: -30 });
+        tl.fromTo("#s04 .s04-af1", { scale: 1.6, opacity: 0, svgOrigin: "725 410" }, { scale: 1, opacity: 1, svgOrigin: "725 410", duration: 0.5, ease: "power3.out" }, C("s04", "pdaf") - 0.6);
+        draw("#s04-p1", C("s04", "pdaf") - 0.6, 1.2);
+        reveal("#s04 .s04-r2", C("s04", "tc20") - 0.3, { x: -30 });
+        tl.set("#s04 .s04-b2s", { opacity: 0 }, s);
+        draw("#s04-p2", C("s04", "tc20") + 1.6, T.s04.end - C("s04", "tc20") - 2.2, "none");
+        const kf = [];
+        for (let i = 0; i < 18; i++) kf.push({ scale: i % 2 ? 1.25 : 0.85, duration: 0.42 - i * 0.012, ease: "sine.inOut" });
+        tl.to("#s04 .s04-af2", { keyframes: kf }, C("s04", "tc20") + 1.6);
+        const bk = [];
+        for (let i = 0; i < 18; i++) bk.push({ opacity: i % 2 ? 0.9 : 0.15, duration: 0.42 - i * 0.012, ease: "sine.inOut" });
+        tl.to("#s04 .s04-b2s", { keyframes: bk }, C("s04", "tc20") + 1.6);
+        tl.to("#s04 .s04-r2", { opacity: 0.45, duration: 0.5 }, C("s04", "pick") - 0.2);
+        tl.to("#s04 .s04-r1hl", { opacity: 1, duration: 0.4 }, C("s04", "pick") - 0.2);
+        tl.fromTo("#s04 .s04-r1", { scale: 1, svgOrigin: "960 410" }, { scale: 1.02, svgOrigin: "960 410", duration: 0.35, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, C("s04", "pick"));
+      }
+
+      // s05
+      {
+        const s = T.s05.start;
+        head("s05");
+        const rows = $("#s05-rows");
+        const names = ["α1 II", "α9 III", "α7R V / VI", "α7 V · α7C II", "ZV-E1", "FX2 · FX5"];
+        const els = names.map((n, i) => {
+          const g = svg("g", {}, rows);
+          svg("text", { x: 196, y: 386 + i * 54, fill: "#f3f0ea" }, g).textContent = n;
+          svg("text", { x: 664, y: 386 + i * 54, fill: "#3dcfb0", "text-anchor": "end" }, g).textContent = "✓";
+          return g;
+        });
+        reveal("#s05 .s05-list", C("s05", "sync") - 0.6, { x: -24 });
+        tl.fromTo(els, { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.4, stagger: 0.22, ease: "power3.out" }, C("s05", "sync") - 0.2);
+        reveal("#s05 .s05-fx3", C("s05", "notlist") - 0.2, { x: -20 });
+        tl.set("#s05 .s05-strike", { opacity: 0 }, s);
+        show("#s05 .s05-strike", C("s05", "notlist") + 0.4, 0.1);
+        draw("#s05 .s05-strike", C("s05", "notlist") + 0.4, 0.4);
+        reveal("#s05 .s05-sw", C("s05", "std") - 2.4, { y: 20 });
+        reveal("#s05 .s05-demo", C("s05", "std") - 2.0, { y: 20 });
+        const ja = [];
+        for (let i = 0; i < 70; i++) ja.push({ x: (rand() - 0.5) * 16, y: (rand() - 0.5) * 12, duration: 0.12 });
+        tl.to("#s05 .s05-ja", { keyframes: ja }, C("s05", "std") - 1.8);
+        const jb = [];
+        for (let i = 0; i < 40; i++) jb.push({ x: (rand() - 0.5) * 3, y: (rand() - 0.5) * 2, duration: 0.21 });
+        tl.to("#s05 .s05-jb", { keyframes: jb }, C("s05", "std") - 1.8);
+        tl.to("#s05 .s05-knob", { x: 308, duration: 0.7, ease: "back.out(1.6)" }, C("s05", "std"));
+        tl.to("#s05 .s05-demo rect:nth-of-type(1)", { opacity: 0.5, duration: 0.4 }, C("s05", "std") + 0.4);
+        reveal("#s05 .s05-oss", C("s05", "oss") - 0.2, { y: 10 }, { ease: "back.out(2)" });
+      }
+
+      // s06
+      {
+        const s = T.s06.start, e = T.s06.end;
+        head("s06");
+        reveal("#s06 .s06-rig", s + 0.4, { x: -40 });
+        tl.set(["#s06 .s06-p1ok", "#s06 .s06-loupe", "#s06 .s06-mono"], { opacity: 0 }, s);
+        reveal("#s06 .s06-p2", s + 0.8, { scale: 0.5, svgOrigin: "500 580" });
+        reveal("#s06 .s06-p3", s + 1.0, { scale: 0.5, svgOrigin: "1000 600" });
+        reveal("#s06 .s06-p1", C("s06", "noevf") + 0.3, { scale: 1.6, svgOrigin: "360 480" });
+        tl.to("#s06 .s06-p1 circle", { opacity: 0.3, duration: 0.4, yoyo: true, repeat: 5 }, C("s06", "noevf") + 1.0);
+        reveal("#s06 .s06-loupe", C("s06", "loupe") - 0.2, { x: -30 });
+        tl.to("#s06 .s06-p1", { opacity: 0, duration: 0.3 }, C("s06", "loupe") + 0.5);
+        tl.to("#s06 .s06-p1ok", { opacity: 1, duration: 0.3 }, C("s06", "loupe") + 0.5);
+        tl.fromTo("#s06 .s06-mono", { opacity: 0, scaleY: 0, svgOrigin: "830 572" }, { opacity: 1, scaleY: 1, svgOrigin: "830 572", duration: 0.7, ease: "power3.out", immediateRender: false }, C("s06", "mono") - 0.2);
+        reveal("#s06 .s06-cg", C("s06", "cg") - 1.0, { scale: 0.5 });
+        tl.to("#s06 .s06-cg", { x: 330, duration: 1.4, ease: "power3.inOut" }, C("s06", "cg") + 0.2);
+        reveal("#s06 .s06-sh", C("s06", "shutter") - 1.4, { x: 24 });
+        spin("#s06 .s06-disc", "1480 420", C("s06", "shutter") - 1.4, e - C("s06", "shutter") + 1.4, 9);
+      }
+
+      // s07
+      {
+        const s = T.s07.start;
+        head("s07");
+        const rg = $("#s07-ridges");
+        for (let i = 0; i < 36; i++) {
+          const a = (i * Math.PI * 2) / 36;
+          svg("line", { x1: (1270 + 66 * Math.cos(a)).toFixed(1), y1: (430 + 66 * Math.sin(a)).toFixed(1), x2: (1270 + 82 * Math.cos(a)).toFixed(1), y2: (430 + 82 * Math.sin(a)).toFixed(1), stroke: "rgba(243,240,234,0.45)", "stroke-width": 4 }, rg);
+        }
+        reveal("#s07 .s07-frame", s + 0.5, { x: -24 });
+        tl.fromTo("#s07 .s07-flap", { scaleY: 1, svgOrigin: "300 520" }, { scaleY: 0.35, svgOrigin: "300 520", duration: 0.22, yoyo: true, repeat: Math.floor(T.s07.dur / 0.22) - 2, ease: "sine.inOut" }, s);
+        tl.set(["#s07 .s07-box", "#s07 .s07-trk"], { opacity: 0 }, s);
+        reveal("#s07 .s07-eye", C("s07", "noeye") - 0.3, { y: -10 });
+        tl.to("#s07 .s07-eye", { opacity: 0.4, duration: 0.35, yoyo: true, repeat: 3 }, C("s07", "noeye") + 0.4);
+        const tr = C("s07", "track");
+        tl.to("#s07 .s07-box", { opacity: 1, duration: 0.25 }, tr - 0.2);
+        show("#s07 .s07-trk", tr - 0.2);
+        const path = [[0, 0], [160, -40], [330, 10], [480, -60], [820, -30]];
+        path.slice(1).forEach(([x, y], i) => {
+          tl.to(["#s07 .s07-bird", "#s07 .s07-box"], { x, y, duration: 1.0, ease: "sine.inOut" }, tr + 0.2 + i * 1.0);
+        });
+        const as = C("s07", "assist");
+        tl.to("#s07 .s07-box", { opacity: 0, duration: 0.2 }, tr + 4.2);
+        tl.set(["#s07 .s07-bird", "#s07 .s07-box"], { x: -260, y: 20 }, as - 0.6);
+        tl.to(["#s07 .s07-bird", "#s07 .s07-box"], { x: 260, y: -20, duration: 1.8, ease: "power2.out" }, as - 0.5);
+        tl.to("#s07 .s07-box", { opacity: 1, duration: 0.2 }, as + 1.4);
+        reveal("#s07 .s07-as", as - 0.6, { y: 20 });
+        tl.set("#s07 .s07-mf", { opacity: 0 }, s);
+        tl.to("#s07 .s07-af", { opacity: 0, duration: 0.15 }, as + 0.2);
+        tl.to("#s07 .s07-mf", { opacity: 1, duration: 0.15 }, as + 0.2);
+        tl.fromTo("#s07 .s07-ring", { rotation: 0, svgOrigin: "1270 430" }, { rotation: 150, svgOrigin: "1270 430", duration: 1.6, ease: "power2.inOut" }, as + 0.2);
+        tl.to("#s07 .s07-mf", { opacity: 0, duration: 0.15 }, as + 2.2);
+        tl.to("#s07 .s07-af", { opacity: 1, duration: 0.15 }, as + 2.2);
+        const b = C("s07", "breath");
+        reveal("#s07 .s07-br", b - 0.5, { y: 20 });
+        tl.set("#s07 .s07-on", { opacity: 0 }, s);
+        tl.fromTo("#s07 .s07-breathe", { scale: 1, svgOrigin: "1440 685" }, { scale: 1.1, svgOrigin: "1440 685", duration: 0.55, yoyo: true, repeat: 3, ease: "sine.inOut" }, b);
+        tl.to("#s07 .s07-off", { opacity: 0, duration: 0.2 }, b + 2.3);
+        tl.to("#s07 .s07-on", { opacity: 1, duration: 0.2 }, b + 2.3);
+      }
+
+      // s08
+      {
+        const s = T.s08.start;
+        head("s08");
+        noise("#s08-noiseA", 962, 560, 386, 230, 1100, 1);
+        noise("#s08-noiseB", 1382, 560, 386, 230, 140, 0.6);
+        reveal("#s08 .s08-pp", s + 0.5, { x: -24 });
+        tl.fromTo("#s08 .s08-c1", { scale: 0, svgOrigin: "420 560" }, { scale: 1, svgOrigin: "420 560", duration: 1.2, ease: "power3.out" }, C("s08", "pupil") - 1.0);
+        draw("#s08 .s08-d1", C("s08", "pupil") - 0.4, 0.6);
+        const n1 = $("#s08-n1");
+        counter(C("s08", "pupil") - 1.0, 1.2, (k) => { n1.textContent = `${(k * 95.2).toFixed(1)} mm`; }, "power3.out");
+        tl.fromTo("#s08 .s08-c2", { opacity: 0, x: 120 }, { opacity: 1, x: -340, duration: 1.0, ease: "power3.inOut" }, C("s08", "wider") + 0.2);
+        reveal("#s08 .s08-t2", C("s08", "wider") + 0.6, { y: 10 });
+        reveal("#s08 .s08-dusk", C("s08", "dusk") - 0.4, { x: 24 });
+        tl.fromTo("#s08 .s08-dark", { opacity: 0 }, { opacity: 0.7, duration: 1.6, ease: "power2.inOut" }, C("s08", "dusk"));
+        reveal("#s08 .s08-nA", C("s08", "dusk") + 1.6, { y: 20 });
+        reveal("#s08 .s08-nB", C("s08", "base") - 0.2, { y: 20 });
+        tl.to("#s08 .s08-nA", { opacity: 0.45, duration: 0.5 }, C("s08", "base") + 1.2);
+      }
+
+      // s09
+      {
+        const s = T.s09.start, d = T.s09.dur;
+        head("s09");
+        const host = $("#s09-strips");
+        const strips = [];
+        for (let i = 0; i < 23; i++) {
+          const y = 300 + i * 20;
+          const cp = svg("clipPath", { id: `c09-s${i}` }, host);
+          svg("rect", { x: 140, y: y - 1, width: 800, height: 22 }, cp);
+          const u = svg("use", { href: "#s09-scene", "clip-path": `url(#c09-s${i})` }, host);
+          strips.push([u, rand() * Math.PI * 2]);
+        }
+        const h0 = C("s09", "heat") - s - 0.4, m0 = C("s09", "morning") - s;
+        counter(s, d, (k) => {
+          const t = k * d;
+          let A = 0;
+          if (t > h0) A = Math.min(1, (t - h0) / 1.2) * 6;
+          if (t > m0) A = Math.max(0, 6 - (t - m0) * 4);
+          strips.forEach(([u, ph], i) => {
+            const dx = A * Math.sin(t * 7 + ph + i * 0.9), dy = A * 0.25 * Math.sin(t * 5 + ph);
+            u.setAttribute("transform", `translate(${dx.toFixed(2)},${dy.toFixed(2)})`);
+          });
+        });
+        tl.set(["#s09 .s09-noon", "#s09 .s09-morn"], { opacity: 0 }, s);
+        reveal("#s09 .s09-far", C("s09", "air") - 0.2, { x: -24 });
+        show("#s09 .s09-noon", C("s09", "heat"));
+        hide("#s09 .s09-noon", C("s09", "morning"));
+        show("#s09 .s09-morn", C("s09", "morning") + 0.3);
+        const bk = $("#s09-bokeh");
+        const bks = [];
+        for (let i = 0; i < 16; i++) bks.push(svg("circle", { cx: (1000 + rand() * 760).toFixed(0), cy: (310 + rand() * 440).toFixed(0), r: (18 + rand() * 40).toFixed(0), fill: rand() > 0.5 ? "rgba(160,200,110,0.35)" : "rgba(255,200,120,0.3)" }, bk));
+        reveal("#s09 .s09-mac", C("s09", "macro") - 0.4, { x: 24 });
+        tl.fromTo("#s09 .s09-bf", { scale: 0.4, opacity: 0, svgOrigin: "1380 545" }, { scale: 1, opacity: 1, svgOrigin: "1380 545", duration: 0.9, ease: "back.out(1.6)" }, C("s09", "macro"));
+        tl.fromTo("#s09 .s09-bf path", { scaleX: 1, svgOrigin: "1380 545" }, { scaleX: 0.75, svgOrigin: "1380 545", duration: 0.35, yoyo: true, repeat: 9, ease: "sine.inOut", immediateRender: false }, C("s09", "macro") + 1.0);
+        bks.forEach((c) => tl.fromTo(c, { scale: 0.5, svgOrigin: `${c.getAttribute("cx")} ${c.getAttribute("cy")}` }, { scale: 2.2, opacity: 0.55, svgOrigin: `${c.getAttribute("cx")} ${c.getAttribute("cy")}`, duration: 1.6, ease: "power2.out" }, C("s09", "cream") - 0.4));
+      }
+
+      // s10
+      {
+        const s = T.s10.start;
+        head("s10");
+        reveal("#s10 .s10-fov", s + 0.5, { x: -24 });
+        const fl = $("#s10-fl");
+        reveal("#s10 .s10-c1", C("s10", "m1"), { x: 30 });
+        tl.to("#s10 .s10-bird", { scale: 1.4, svgOrigin: "470 526", duration: 0.8, ease: "power3.inOut" }, C("s10", "m1") + 0.3);
+        counter(C("s10", "m1") + 0.3, 0.8, (k) => { fl.textContent = `${Math.round(600 + k * 240)} mm`; });
+        reveal("#s10 .s10-c2", C("s10", "m2"), { x: 30 });
+        tl.to("#s10 .s10-bird", { scale: 1, svgOrigin: "470 526", duration: 0.6, ease: "power3.inOut" }, C("s10", "m2") + 0.2);
+        counter(C("s10", "m2") + 0.2, 0.6, (k) => { fl.textContent = `${Math.round(840 - k * 240)} mm`; });
+        tl.to("#s10 .s10-fov rect:nth-of-type(2)", { fill: "#0c0f14", duration: 0.6 }, C("s10", "m2") + 0.2);
+        reveal("#s10 .s10-c3", C("s10", "m3"), { x: 30 });
+        tl.to("#s10 .s10-fov rect:nth-of-type(2)", { fill: "#1c222c", duration: 0.6 }, C("s10", "m3"));
+        tl.fromTo("#s10 .s10-cropbox", { scale: 1, svgOrigin: "470 526" }, { scale: 1 / 1.1, svgOrigin: "470 526", duration: 0.8, ease: "power3.out", immediateRender: false }, C("s10", "f660") - 0.6);
+        counter(C("s10", "f660") - 0.6, 0.8, (k) => { fl.textContent = `${Math.round(600 + k * 60)} mm`; });
+        [".s10-c1", ".s10-c2", ".s10-c3"].forEach((c) => tl.fromTo(`#s10 ${c} .no`, { scale: 1.3 }, { scale: 1, duration: 0.5, ease: "back.out(2)", immediateRender: false }, C("s10", c === ".s10-c1" ? "m1" : c === ".s10-c2" ? "m2" : "m3") + 0.1));
+      }
+
+      // s11
+      {
+        const s = T.s11.start;
+        const tk = $("#s11-ticks");
+        for (let i = 0; i < 180; i++) {
+          const a = (i * Math.PI * 2) / 180, r1 = i % 15 === 0 ? 352 : 366;
+          svg("line", { x1: (960 + r1 * Math.cos(a)).toFixed(1), y1: (480 + r1 * Math.sin(a)).toFixed(1), x2: (960 + 378 * Math.cos(a)).toFixed(1), y2: (480 + 378 * Math.sin(a)).toFixed(1), stroke: i % 15 === 0 ? "rgba(255,168,92,0.55)" : "rgba(243,240,234,0.16)", "stroke-width": 2 }, tk);
+        }
+        const title = $("#s11-title");
+        const parts = [["长焦的高级玩法，", false], ["不是想办法更远，", false], ["\n", false], ["而是知道在哪一步，", false], ["画质开始被偷走", true]];
+        const spans = [];
+        parts.forEach(([txt, em]) => {
+          if (txt === "\n") { title.appendChild(document.createElement("br")); return; }
+          for (const ch of txt) {
+            const sp = document.createElement("span");
+            sp.textContent = ch === " " ? "\u00a0" : ch;
+            if (em) sp.className = "em";
+            title.appendChild(sp);
+            spans.push([sp, em]);
+          }
+        });
+        reveal("#s11 .s11-pre", s + 0.2, { y: 10 });
+        reveal("#s11-ring", s + 0.1, { scale: 0.9, svgOrigin: "960 480" }, { duration: 1.2 });
+        tl.fromTo("#s11-ring", { rotation: 0, svgOrigin: "960 480" }, { rotation: -540, svgOrigin: "960 480", duration: C("s11", "final") - s + 0.8, ease: "power3.out", immediateRender: false }, s);
+        const plain = spans.filter(([, em]) => !em).map(([sp]) => sp), hot = spans.filter(([, em]) => em).map(([sp]) => sp);
+        tl.fromTo(plain, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.06, ease: "power3.out" }, s + 0.4);
+        tl.fromTo(hot, { opacity: 0, y: 40, scale: 1.4 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, stagger: 0.08, ease: "back.out(2)" }, C("s11", "final") - 0.3);
+        reveal("#s11 .s11-mm", C("s11", "final") + 0.6, { y: 10 });
+      }
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
